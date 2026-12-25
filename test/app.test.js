@@ -38,6 +38,28 @@ function get(app, url) {
   return request(app).get(url).timeout(REQUEST_TIMEOUT_MS);
 }
 
+// One Content-Security-Policy directive, such as "script-src 'self' ..."
+function cspDirective(response, name) {
+  return response.headers['content-security-policy']
+    .split(';')
+    .map((directive) => directive.trim())
+    .find((directive) => directive.startsWith(`${name} `));
+}
+
+function cspNonce(response) {
+  return response.headers['content-security-policy'].match(
+    /'nonce-([^']+)'/,
+  )?.[1];
+}
+
+// The nonce the page hands to its scripts, with Mustache's escaping undone
+function pageNonce(response) {
+  return response.text
+    .match(/data-csp-nonce="([^"]*)"/)?.[1]
+    .replaceAll('&#x2F;', '/')
+    .replaceAll('&#x3D;', '=');
+}
+
 describe('app: public site without authentication', () => {
   // Also covers: the config has no home_meta
   it('serves home, pages, search, static files, sitemap, errors and security headers', async () => {
@@ -92,6 +114,64 @@ describe('app: public site without authentication', () => {
     expect((await request(app).post('/rn-login').send({})).status).toBe(404);
     expect((await request(app).post('/rn-edit').send({})).status).toBe(404);
     expect(home.headers['set-cookie']).toBeUndefined();
+  });
+
+  it('adds CSP nonces and Google Analytics sources only when configured', async () => {
+    const plain = await get(buildApp(), '/');
+    expect(plain.headers['content-security-policy']).not.toContain(
+      'googletagmanager',
+    );
+    expect(cspNonce(plain)).toBeUndefined();
+
+    const app = buildApp({ csp_nonce: true, google_analytics_id: 'G-TEST123' });
+    const first = await get(app, '/');
+    const second = await get(app, '/');
+
+    expect(cspDirective(first, 'script-src')).toContain(
+      'https://www.googletagmanager.com',
+    );
+    expect(cspDirective(first, 'connect-src')).toContain(
+      'https://www.google-analytics.com',
+    );
+
+    // Scripts and styles share one nonce per response, the page hands that
+    // same nonce to its scripts, and the next response gets a new one
+    const nonce = cspNonce(first);
+    expect(nonce).toBeTruthy();
+    expect(cspDirective(first, 'script-src')).toContain(`'nonce-${nonce}'`);
+    expect(cspDirective(first, 'style-src')).toContain(`'nonce-${nonce}'`);
+    expect(pageNonce(first)).toBe(nonce);
+    expect(cspNonce(second)).not.toBe(nonce);
+  });
+
+  it('mounts under base_url unless nowrap is set', async () => {
+    const wrapped = buildApp({ base_url: '/kb' }, { env: { PORT: '3000' } });
+    expect((await get(wrapped, '/kb/example-page')).status).toBe(200);
+    expect((await get(wrapped, '/example-page')).status).toBe(404);
+    // server.js listens on the returned app's port
+    expect(wrapped.get('port')).toBe('3000');
+
+    const nowrap = buildApp({ base_url: '/kb', nowrap: true });
+    expect((await get(nowrap, '/example-page')).status).toBe(200);
+  });
+
+  it('listens on ADDRESS, then the deprecated HOST, then 127.0.0.1', () => {
+    expect(buildApp().get('host')).toBe('127.0.0.1');
+    expect(buildApp({}, { env: { ADDRESS: '::1' } }).get('host')).toBe('::1');
+
+    const logger = recordingLogger();
+    const host = buildApp(
+      {},
+      { env: { HOST: '0.0.0.0', PORT: '3000' }, logger },
+    );
+    expect(host.get('host')).toBe('0.0.0.0');
+    expect(host.get('port')).toBe('3000');
+    expect(logger.warnings).toContain(
+      'HOST is deprecated; use ADDRESS instead',
+    );
+
+    const both = buildApp({}, { env: { ADDRESS: '::1', HOST: '0.0.0.0' } });
+    expect(both.get('host')).toBe('::1');
   });
 });
 
