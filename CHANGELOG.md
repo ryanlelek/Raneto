@@ -7,6 +7,7 @@
 - **[Fix]** Home page no longer fails when config.home_meta is omitted
 - **[Add]** initialize() options for embedding and tests: logger, env, requestLogging
 - **[Add]** End-to-end tests of the assembled app
+- **[Fix]** Dates in page headers, such as `Modified: 2016-09-14`, no longer show a day early west of UTC
 - **[Fix]** Support editing pages in nested subcategories
   - contributed by **@dkuhlman** in #407 fixes #406
 - **[Add]** config.trust_proxy for reverse proxy deployments

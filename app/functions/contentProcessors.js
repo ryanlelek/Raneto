@@ -33,12 +33,23 @@ function cleanString(str, useUnderscore = false) {
   return trim(kebabCase(str), '-');
 }
 
+// YAML reads unquoted dates as Date objects. Keep them as ISO text, so the
+// date shown doesn't depend on the server's time zone; a date without a time
+// (midnight UTC) keeps only the date.
+function metaValueToString(value) {
+  if (value instanceof Date) {
+    const iso = value.toISOString();
+    return iso.endsWith('T00:00:00.000Z') ? iso.slice(0, 10) : iso;
+  }
+  return `${value}`.trim();
+}
+
 // Clean object strings.
 function cleanObjectStrings(obj) {
   const cleanObj = {};
   for (const field in obj) {
     if (Object.hasOwn(obj, field)) {
-      cleanObj[cleanString(field, true)] = `${obj[field]}`.trim();
+      cleanObj[cleanString(field, true)] = metaValueToString(obj[field]);
     }
   }
   return cleanObj;

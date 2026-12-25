@@ -108,6 +108,17 @@ describe('#processMeta()', () => {
     );
     expect(result).toHaveProperty('title', 'Example Page With BOM for YAML');
   });
+
+  // YAML reads these as dates; they must not depend on the server's time zone
+  it('keeps YAML dates as ISO text', () => {
+    const meta = (modified) =>
+      content_processors.processMeta(`---\nModified: ${modified}\n---\n`)
+        .modified;
+    expect(meta('2016-09-14')).toBe('2016-09-14');
+    expect(meta('2016-09-14T15:43:00-05:00')).toBe('2016-09-14T20:43:00.000Z');
+    // Not a YAML timestamp, so it stays as written
+    expect(meta('2023-09-15T19:00:00-0100')).toBe('2023-09-15T19:00:00-0100');
+  });
 });
 
 describe('#stripMeta()', () => {
