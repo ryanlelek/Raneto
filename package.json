@@ -34,7 +34,7 @@
   "exports": "./app/index.js",
   "type": "module",
   "scripts": {
-    "start": "node server.js",
+    "start": "node --env-file-if-exists=./.env server.js",
     "test": "npm run unit&&npm run lint&&npm run prettier",
     "unit": "cross-env NODE_OPTIONS=--experimental-vm-modules NODE_ENV=test jest --coverage --detectOpenHandles",
     "lint": "eslint .",

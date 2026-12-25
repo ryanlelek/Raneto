@@ -20,6 +20,7 @@ function createMetaInfo(metaTitle, metaDescription, metaSort) {
     return `---\n${yaml.dump(yamlDocument)}---\n`;
   }
   return '---\n---\n';
+  // return '';
 }
 
 // Exports
