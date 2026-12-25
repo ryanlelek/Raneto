@@ -9,6 +9,19 @@ const validBase = {
   base_url: '',
 };
 
+function recordingLogger() {
+  return {
+    warnings: [],
+    logs: [],
+    warn(message) {
+      this.warnings.push(message);
+    },
+    log(message) {
+      this.logs.push(message);
+    },
+  };
+}
+
 describe('#validateConfig()', () => {
   // Session secret
 
@@ -34,8 +47,11 @@ describe('#validateConfig()', () => {
       session_secret: undefined,
       secret: 'a-valid-session-secret-for-testing-purposes',
     };
-    expect(() => validateConfig(config)).not.toThrow();
+    const logger = recordingLogger();
+    expect(() => validateConfig(config, logger)).not.toThrow();
     expect(config.session_secret).toBe(config.secret);
+    expect(logger.warnings).toHaveLength(1);
+    expect(logger.warnings[0]).toContain('config.secret is deprecated');
   });
 
   it('does not throw for valid config', () => {
@@ -80,16 +96,23 @@ describe('#validateConfig()', () => {
 
   it('generates credentials when authentication enabled without credentials', () => {
     const config = { ...validBase, authentication: true };
-    expect(() => validateConfig(config)).not.toThrow();
+    const logger = recordingLogger();
+    expect(() => validateConfig(config, logger)).not.toThrow();
     expect(Array.isArray(config.credentials)).toBe(true);
     expect(config.credentials.length).toBe(1);
     expect(config.credentials[0].username).toMatch(/^raneto_/);
+    expect(logger.logs).toHaveLength(1);
+    expect(logger.logs[0]).toContain(config.credentials[0].username);
+    expect(logger.logs[0]).toContain(config.credentials[0].password);
   });
 
   it('generates credentials when credentials array is empty', () => {
     const config = { ...validBase, authentication: true, credentials: [] };
-    expect(() => validateConfig(config)).not.toThrow();
+    const logger = recordingLogger();
+    expect(() => validateConfig(config, logger)).not.toThrow();
     expect(config.credentials.length).toBe(1);
+    expect(logger.logs).toHaveLength(1);
+    expect(logger.logs[0]).toContain('generated credentials');
   });
 
   it('throws when credential is missing username', () => {

@@ -37,7 +37,7 @@ function generateCredentials() {
   return { username, password };
 }
 
-function validateConfig(config) {
+function validateConfig(config, logger = console) {
   const errors = [];
   const warnings = [];
 
@@ -130,7 +130,7 @@ function validateConfig(config) {
     if (!Array.isArray(config.credentials) || config.credentials.length === 0) {
       const cred = generateCredentials();
       config.credentials = [cred];
-      console.log(
+      logger.log(
         `No credentials configured — generated credentials for this session:\n  username: ${cred.username}\n  password: ${cred.password}`,
       );
     } else {
@@ -174,7 +174,7 @@ function validateConfig(config) {
   }
 
   if (warnings.length > 0) {
-    console.warn(`Config warnings:\n  - ${warnings.join('\n  - ')}`);
+    logger.warn(`Config warnings:\n  - ${warnings.join('\n  - ')}`);
   }
 
   if (errors.length > 0) {
