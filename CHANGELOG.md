@@ -15,6 +15,7 @@
   - contributed by **@chris2fr** in #410 fixes #208
 - **[Edit]** Template customization tutorial covers installing a theme from npm
   - contributed by **@chris2fr** in #410
+- **[Fix]** Page headers end at the first closing `---` or `*/`, so a later horizontal rule or comment no longer cuts the page short; headers with Windows line endings are read
 - **[Fix]** Container no longer packages "content" directory
 - **[Edit]** Improving default configuration and validation
 - **[Add]** config.csp_nonce boolean

@@ -16,9 +16,13 @@ import yaml from 'js-yaml';
 // ---
 // {header string}
 // ---
+// Each header ends at its first closing marker, so a later "*/" or "---"
+// (a horizontal rule) stays in the page. The YAML markers must be on lines of
+// their own, with either line ending; the header between them may be empty.
 // TODO: DEPRECATED Non-YAML
-const META_REGEX = /^\uFEFF?\/\*([\s\S]*)\*\//i;
-const META_REGEX_YAML = /^\uFEFF?---\n([\s\S]*)\n---\n/i;
+const META_REGEX = /^\uFEFF?\/\*([\s\S]*?)\*\//;
+const META_REGEX_YAML =
+  /^\uFEFF?---[ \t]*\r?\n(?:([\s\S]*?)\r?\n)??---[ \t]*(?:\r?\n|$)/;
 const META_REGEX_MARKDOWN_TITLE = /^\uFEFF?(---[\s\S]*---\n)?# ([^\n]+)/i;
 
 function cleanString(str, useUnderscore = false) {
@@ -92,7 +96,7 @@ function processMeta(markdownContent) {
     if (META_REGEX_YAML.test(markdownContent)) {
       // metaArr = markdownContent.match(META_REGEX_YAML);
       // if (metaArr !== null && metaArr[1] !== null) {
-      metaString = markdownContent.match(META_REGEX_YAML)[1].trim();
+      metaString = (markdownContent.match(META_REGEX_YAML)[1] ?? '').trim();
       const yamlObject = yaml.load(metaString);
       ret = cleanObjectStrings(yamlObject);
       // }

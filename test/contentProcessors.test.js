@@ -1,6 +1,7 @@
 import { jest } from '@jest/globals';
 import path from 'node:path';
 import content_processors from '../app/functions/contentProcessors.js';
+import createMetaInfo from '../app/functions/createMetaInfo.js';
 import page_handler from '../app/core/page.js';
 import { createConfig } from './configHelpers.js';
 
@@ -158,6 +159,51 @@ describe('#stripMeta()', () => {
     const expected =
       'This is the content/*\n' + 'Title: This is a title\n' + '/';
     expect(result).toEqual(expected);
+  });
+});
+
+// The header ends at its first closing marker, so later content is kept
+describe('page header boundaries', () => {
+  it.each([
+    {
+      name: 'YAML header, horizontal rule later',
+      file: '---\nTitle: Guide\n---\n\nIntro\n\n---\n\nPart two\n',
+      meta: { title: 'Guide' },
+      content: 'Intro\n\n---\n\nPart two',
+    },
+    {
+      name: 'legacy header, C comment later',
+      file: '/*\nTitle: C Tips\n*/\n\nUse `/* comment */` in C.\n\nMore text.\n',
+      meta: { title: 'C Tips' },
+      content: 'Use `/* comment */` in C.\n\nMore text.',
+    },
+    {
+      name: 'YAML header with Windows line endings',
+      file: '---\r\nTitle: Windows\r\n---\r\n\r\nBody\r\n',
+      meta: { title: 'Windows' },
+      content: 'Body',
+    },
+    {
+      name: 'empty header from the editor, horizontal rule later',
+      file: `${createMetaInfo('', '', '')}Intro\n\n---\n\nPart two\n`,
+      meta: {},
+      content: 'Intro\n\n---\n\nPart two',
+    },
+    {
+      name: 'header from the editor, horizontal rule later',
+      file: `${createMetaInfo('Saved', '', '2')}Intro\n\n---\n\nPart two\n`,
+      meta: { title: 'Saved', sort: '2' },
+      content: 'Intro\n\n---\n\nPart two',
+    },
+    {
+      name: 'dashes inside a YAML value',
+      file: '---\nTitle: before---after\n---\nBody\n',
+      meta: { title: 'before---after' },
+      content: 'Body',
+    },
+  ])('$name', ({ file, meta, content }) => {
+    expect(content_processors.processMeta(file)).toEqual(meta);
+    expect(content_processors.stripMeta(file)).toEqual(content);
   });
 });
 
