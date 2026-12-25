@@ -5,6 +5,16 @@
 - **[BREAKING]** Replacing config "analytics" with "google_analytics_id"
 - **[Fix]** Support editing pages in nested subcategories
   - contributed by **@dkuhlman** in #407 fixes #406
+- **[Add]** config.trust_proxy for reverse proxy deployments
+  - contributed by **@ppastur** in #414 fixes #413
+- **[Edit]** Request body limit raised from 100kb to 5000kb
+  - contributed by **@bitparanoid27** in #415
+- **[Add]** Allow `<details>` and `<summary>` HTML tags in pages
+  - contributed by **@ppastur** in #416 fixes #412
+- **[Add]** Page title from the first Markdown heading when no title is set
+  - contributed by **@chris2fr** in #410 fixes #208
+- **[Edit]** Template customization tutorial covers installing a theme from npm
+  - contributed by **@chris2fr** in #410
 - **[Fix]** Container no longer packages "content" directory
 - **[Edit]** Improving default configuration and validation
 - **[Add]** config.csp_nonce boolean
