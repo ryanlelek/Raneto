@@ -210,6 +210,22 @@ async function editorText(app, page) {
 }
 
 describe('site features: editor', () => {
+  it('includes the Add Page and Delete dialogs whenever their buttons show', async () => {
+    // Editing without authentication: the buttons need their dialogs
+    const editable = await get(buildApp({ allow_editing: true }), '/quote');
+    expect(editable.text).toContain('data-bs-target="#addModal"');
+    expect(editable.text).toContain('data-bs-target="#deleteModal"');
+    expect(editable.text).toContain('id="addModal"');
+    expect(editable.text).toContain('id="deleteModal"');
+
+    // No editing: neither the buttons nor the dialogs
+    const readOnly = await get(buildApp({ allow_editing: false }), '/quote');
+    expect(readOnly.text).not.toContain('#addModal');
+    expect(readOnly.text).not.toContain('#deleteModal');
+    expect(readOnly.text).not.toContain('id="addModal"');
+    expect(readOnly.text).not.toContain('id="deleteModal"');
+  });
+
   it('shows backticks in the editor and saves Markdown exactly as typed', async () => {
     const app = buildApp({ allow_editing: true });
 
