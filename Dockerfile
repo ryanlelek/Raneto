@@ -1,4 +1,4 @@
-FROM node:24.14.0-alpine
+FROM node:26.15.1-alpine
 
 ENV HOST=0.0.0.0
 ENV PORT=8080

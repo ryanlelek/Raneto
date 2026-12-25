@@ -43,8 +43,8 @@
     "prettier:fix": "prettier --write ."
   },
   "engines": {
-    "node": ">=23.14.0",
-    "npm": ">=11.9.0"
+    "node": ">=26.15.1",
+    "npm": ">=11.21.3"
   },
   "prettier": {
     "singleQuote": true,
@@ -102,5 +102,9 @@
     "jest": "30.3.0",
     "prettier": "3.8.1",
     "supertest": "7.2.2"
+  },
+  "allowScripts": {
+    "fsevents@2.3.3": true,
+    "unrs-resolver@1.11.1": true
   }
 }
