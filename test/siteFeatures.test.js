@@ -1,0 +1,236 @@
+// End-to-end checks of features users have asked for, driven over HTTP with
+// supertest against a throwaway content folder
+import crypto from 'node:crypto';
+import fs from 'node:fs/promises';
+import os from 'node:os';
+import path from 'node:path';
+import request from 'supertest';
+import initialize from '../app/index.js';
+import { createConfig, recordingLogger, THEME } from './configHelpers.js';
+
+// A new random secret each run, like `openssl rand -base64 32`
+const SESSION_SECRET = crypto.randomBytes(32).toString('base64');
+// Fail fast instead of waiting for Jest's timeout if a request hangs
+const REQUEST_TIMEOUT_MS = 2000;
+
+const FILES = {
+  'headings.md':
+    "---\nTitle: Headings\n---\n## What's Next?\n\n## [Dealing with exceptions](https://example.com/errors)\n\n### Don't panic!\n",
+  'setext.md': 'This is an H1\n=============\n\nThis is an H2\n---\n\nBody.\n',
+  'legacy.md':
+    '/*\nTitle: Summary Of Results\nDescription: 2017 Results Summary\n*/\nThe results.\n',
+  'modified.md': '---\nTitle: Old Page\nModified: 2016-09-14\n---\nBody.\n',
+  'quote.md': '---\nTitle: Quote\n---\n> Quoted text\n',
+  'backticks.md': '---\nTitle: Backticks\n---\nRun `npm test` as typed.\n',
+  'entities.md': '---\nTitle: Entities\n---\nKeep &amp; as typed.\n',
+  'markup.md':
+    '---\nTitle: Say "hi" &amp; <b>wave</b>\nDescription: A "quoted" <i>summary</i>\n---\nEnd early </textarea><b>injected</b> &lt;b&gt;\n',
+  'guide/meta': 'Title: User Guides\n',
+  'guide/start.md': '---\nTitle: Getting Started\n---\nStart here.\n',
+  'guide/advanced/deep.md': '---\nTitle: Deep Dive\n---\nDetails.\n',
+  'images/files/report.txt': 'download me\n',
+};
+
+let contentDir;
+
+beforeAll(async () => {
+  // The real path, so pages are found even when the temp folder is a symlink
+  contentDir = await fs.realpath(
+    await fs.mkdtemp(path.join(os.tmpdir(), 'raneto-features-')),
+  );
+  for (const [name, text] of Object.entries(FILES)) {
+    const file = path.join(contentDir, name);
+    await fs.mkdir(path.dirname(file), { recursive: true });
+    await fs.writeFile(file, text);
+  }
+});
+
+afterAll(async () => {
+  await fs.rm(contentDir, { recursive: true, force: true });
+});
+
+function buildApp(overrides = {}) {
+  const config = createConfig({
+    session_secret: SESSION_SECRET,
+    site_title: 'Test Docs',
+    ...THEME,
+    content_dir: contentDir + path.sep,
+    ...overrides,
+  });
+  return initialize(config, {
+    logger: recordingLogger(),
+    env: {},
+    requestLogging: false,
+  });
+}
+
+function get(app, url) {
+  return request(app).get(url).timeout(REQUEST_TIMEOUT_MS);
+}
+
+// Undo the HTML escaping Mustache applies, as a browser would when it shows
+// the text
+function decodeHtml(html) {
+  return html
+    .replaceAll('&#x2F;', '/')
+    .replaceAll('&#x3D;', '=')
+    .replaceAll('&#x60;', '`')
+    .replaceAll('&#96;', '`')
+    .replaceAll('&#39;', "'")
+    .replaceAll('&quot;', '"')
+    .replaceAll('&lt;', '<')
+    .replaceAll('&gt;', '>')
+    .replaceAll('&amp;', '&');
+}
+
+describe('site features: rendering pages', () => {
+  it('renders underlined headings, blockquotes and legacy headers as written', async () => {
+    const app = buildApp();
+
+    const setext = await get(app, '/setext');
+    expect(setext.status).toBe(200);
+    expect(setext.text).toMatch(/<h1[^>]*>This is an H1<\/h1>/);
+    expect(setext.text).toMatch(/<h2[^>]*>This is an H2<\/h2>/);
+    expect(setext.text).toContain('Body.');
+
+    const quote = await get(app, '/quote');
+    expect(quote.text).toMatch(/<blockquote>\s*<p>Quoted text<\/p>/);
+
+    // The description goes only into the page's description tag
+    const legacy = await get(app, '/legacy');
+    expect(legacy.status).toBe(200);
+    expect(legacy.text).toMatch(
+      /<meta name="description" content="2017 Results Summary"\s*\/?>/,
+    );
+    expect(legacy.text.split('2017 Results Summary')).toHaveLength(2);
+    expect(legacy.text).toContain('Summary Of Results');
+    expect(legacy.text).not.toContain('Description:');
+  });
+
+  it('links each table of contents entry to its heading', async () => {
+    const app = buildApp({ table_of_contents: true });
+    const page = await get(app, '/headings');
+    expect(page.status).toBe(200);
+
+    for (const slug of [
+      'whats-next',
+      'dealing-with-exceptions',
+      'dont-panic',
+    ]) {
+      expect(page.text).toContain(`href="#${slug}"`);
+      expect(page.text).toContain(`id="${slug}"`);
+    }
+  });
+
+  it('uses Modified from the page header for "Last updated"', async () => {
+    const page = await get(buildApp(), '/modified');
+    expect(page.text).toContain('14th Sep 2016');
+  });
+});
+
+describe('site features: navigation and files', () => {
+  it('shows folder titles from meta files and nested folders on home and in the menu', async () => {
+    const app = buildApp();
+
+    const home = decodeHtml((await get(app, '/')).text);
+    expect(home).toContain('User Guides');
+    expect(home).toContain('Getting Started');
+    expect(home).toContain('href="/guide/advanced/deep"');
+
+    const page = decodeHtml((await get(app, '/guide/start')).text);
+    expect(page).toContain('User Guides');
+    expect(page).toContain('href="/guide/advanced/deep"');
+    expect((await get(app, '/guide/advanced/deep')).status).toBe(200);
+  });
+
+  it('serves files under image_url without listing them as pages', async () => {
+    const app = buildApp();
+
+    const file = await get(app, '/images/files/report.txt');
+    expect(file.status).toBe(200);
+    expect(file.text).toBe('download me\n');
+
+    const home = await get(app, '/');
+    expect(home.status).toBe(200);
+    expect(home.text).not.toContain('report');
+  });
+
+  it('closes the links in search results for pages without a category', async () => {
+    const results = await get(buildApp(), '/?search=results');
+    expect(results.status).toBe(200);
+    expect(results.text).toContain('Summary Of Results');
+    const opened = results.text.match(/<a[\s>]/g).length;
+    // A closing tag may be split across lines, as in </a\n>
+    const closed = results.text.match(/<\/a\s*>/g).length;
+    expect(closed).toBe(opened);
+  });
+});
+
+// The text a browser shows in the editor's textarea and header fields
+async function editorFields(app, page) {
+  const editor = await get(app, `/${page}/edit`);
+  expect(editor.status).toBe(200);
+  const field = (id) =>
+    editor.text.match(
+      new RegExp(`id="${id}"\\s+type="text"\\s+value="([^"]*)"`),
+    );
+  return {
+    html: editor.text,
+    text: decodeHtml(
+      editor.text.match(
+        /<textarea id="entry-markdown">([\s\S]*?)<\/textarea>/,
+      )[1],
+    ),
+    title: decodeHtml(field('entry-metainfo-title')[1]),
+    description: decodeHtml(field('entry-metainfo-description')[1]),
+  };
+}
+
+async function editorText(app, page) {
+  return (await editorFields(app, page)).text;
+}
+
+describe('site features: editor', () => {
+  it('shows backticks in the editor and saves Markdown exactly as typed', async () => {
+    const app = buildApp({ allow_editing: true });
+
+    expect(await editorText(app, 'backticks')).toBe('Run `npm test` as typed.');
+
+    const typed = 'Run `npm test`, keep &amp; and <b>bold</b> as typed.';
+    const saved = await request(app)
+      .post('/rn-edit')
+      .type('form')
+      .send({ file: 'backticks', content: typed, meta_title: 'Backticks' })
+      .timeout(REQUEST_TIMEOUT_MS);
+    expect(saved.status).toBe(200);
+
+    const file = await fs.readFile(
+      path.join(contentDir, 'backticks.md'),
+      'utf8',
+    );
+    expect(file).toContain(`${typed}\n`);
+    expect(file).toContain('Title: Backticks');
+  });
+
+  // An unescaped textarea shows "&amp;" as "&", so saving would change
+  // the file
+  it('shows entities such as &amp; in the editor as typed', async () => {
+    const app = buildApp({ allow_editing: true });
+    expect(await editorText(app, 'entities')).toBe('Keep &amp; as typed.');
+  });
+
+  it('keeps page text and header values inside the editor fields', async () => {
+    const editor = await editorFields(
+      buildApp({ allow_editing: true }),
+      'markup',
+    );
+
+    expect(editor.text).toBe('End early </textarea><b>injected</b> &lt;b&gt;');
+    expect(editor.title).toBe('Say "hi" &amp; <b>wave</b>');
+    expect(editor.description).toBe('A "quoted" <i>summary</i>');
+    // None of it became HTML in the editor page
+    expect(editor.html).not.toContain('<b>injected</b>');
+    expect(editor.html).not.toContain('<b>wave</b>');
+    expect(editor.html).not.toContain('<i>summary</i>');
+  });
+});
