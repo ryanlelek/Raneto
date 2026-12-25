@@ -113,6 +113,18 @@ function validateConfig(config, logger = console) {
     errors.push('config.csp_nonce must be a boolean');
   }
 
+  // Plain HTTP opt-out (local development)
+  if (
+    config.insecure_allow_http !== undefined &&
+    typeof config.insecure_allow_http !== 'boolean'
+  ) {
+    errors.push('config.insecure_allow_http must be a boolean');
+  } else if (config.insecure_allow_http === true) {
+    warnings.push(
+      'config.insecure_allow_http is true — browsers are not told to use HTTPS; use this for local development only',
+    );
+  }
+
   // Security: editing enabled without any authentication
   if (
     config.allow_editing === true &&

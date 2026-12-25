@@ -12,6 +12,7 @@ const BOOLEAN_KEYS = new Set([
   'authentication_for_read',
   'googleoauth',
   'csp_nonce',
+  'insecure_allow_http',
   'rtl_layout',
   'table_of_contents',
   'nowrap',
@@ -34,6 +35,7 @@ const ENV_MAP = {
   LOCALE: 'locale',
   AUTHENTICATION: 'authentication',
   ALLOW_EDITING: 'allow_editing',
+  INSECURE_ALLOW_HTTP: 'insecure_allow_http',
 };
 
 function applyEnvOverrides(config, env = process.env) {

@@ -154,8 +154,12 @@ function initialize(
     connectSrc: ["'self'"],
     frameSrc: ["'none'"],
     objectSrc: ["'none'"],
-    upgradeInsecureRequests: [],
   };
+
+  // Tell browsers to use HTTPS, unless serving plain HTTP for development
+  // (null removes the directive helmet would otherwise add by default)
+  const allowHttp = config.insecure_allow_http === true;
+  cspDirectives.upgradeInsecureRequests = allowHttp ? null : [];
 
   if (config.google_analytics_id) {
     cspDirectives.scriptSrc.push('https://www.googletagmanager.com');
@@ -170,6 +174,7 @@ function initialize(
   app.use(
     helmet({
       contentSecurityPolicy: { directives: cspDirectives },
+      strictTransportSecurity: !allowHttp,
       crossOriginEmbedderPolicy: false,
     }),
   );

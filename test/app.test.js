@@ -144,6 +144,30 @@ describe('app: public site without authentication', () => {
     expect(cspNonce(second)).not.toBe(nonce);
   });
 
+  it('tells browsers to use HTTPS unless insecure_allow_http is set', async () => {
+    const secure = await get(buildApp(), '/');
+    expect(secure.headers['content-security-policy']).toContain(
+      'upgrade-insecure-requests',
+    );
+    expect(secure.headers['strict-transport-security']).toContain('max-age=');
+
+    // The environment variable turns it on too, with a startup warning
+    const logger = recordingLogger();
+    const http = await get(
+      buildApp({}, { env: { INSECURE_ALLOW_HTTP: 'true' }, logger }),
+      '/',
+    );
+    expect(http.status).toBe(200);
+    const csp = http.headers['content-security-policy'];
+    expect(csp).not.toContain('upgrade-insecure-requests');
+    expect(http.headers['strict-transport-security']).toBeUndefined();
+    // The other protections stay
+    expect(csp).toContain("default-src 'self'");
+    expect(csp).toContain("frame-ancestors 'self'");
+    expect(http.headers['x-content-type-options']).toBe('nosniff');
+    expect(logger.warnings.join('\n')).toContain('insecure_allow_http');
+  });
+
   it('mounts under base_url unless nowrap is set', async () => {
     const wrapped = buildApp({ base_url: '/kb' }, { env: { PORT: '3000' } });
     expect((await get(wrapped, '/kb/example-page')).status).toBe(200);

@@ -94,6 +94,14 @@ const config = {
   // Set to false to disable CSP nonces on inline scripts and styles.
   csp_nonce: true,
 
+  // Set to true only to serve over plain HTTP during local development
+  // (env INSECURE_ALLOW_HTTP=true). It stops telling browsers to use HTTPS:
+  // no CSP upgrade-insecure-requests and no Strict-Transport-Security header.
+  // Without it, browsers load the pages' scripts and styles over HTTPS, which
+  // fails when nothing serves HTTPS. In production, serve HTTPS and leave this
+  // false.
+  insecure_allow_http: false,
+
   // Set to true to enable the web editor
   allow_editing: true,
 
