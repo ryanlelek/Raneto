@@ -60,6 +60,11 @@ function initialize(
     config.lang = languageLoad(config.locale);
   }
 
+  // Home page meta (title, description, modified) is optional
+  if (!config.home_meta) {
+    config.home_meta = {};
+  }
+
   // Content_Dir requires trailing slash
   if (config.content_dir[config.content_dir.length - 1] !== path.sep) {
     config.content_dir += path.sep;
