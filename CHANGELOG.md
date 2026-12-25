@@ -9,6 +9,7 @@
 - **[Add]** End-to-end tests of the assembled app
 - **[Add]** config.insecure_allow_http (env INSECURE_ALLOW_HTTP) for local development over plain HTTP: drops upgrade-insecure-requests and Strict-Transport-Security
 - **[Fix]** Dates in page headers, such as `Modified: 2016-09-14`, no longer show a day early west of UTC
+- **[Security]** Search results show page text that looks like HTML, such as `&lt;a href=…&gt;`, as text instead of turning it into tags
 - **[Edit]** End-to-end tests use the theme set in config/config.js, so a theme linked there for local development is tested too
 - **[Fix]** Support editing pages in nested subcategories
   - contributed by **@dkuhlman** in #407 fixes #406

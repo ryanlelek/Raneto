@@ -25,6 +25,8 @@ const FILES = {
   'entities.md': '---\nTitle: Entities\n---\nKeep &amp; as typed.\n',
   'markup.md':
     '---\nTitle: Say "hi" &amp; <b>wave</b>\nDescription: A "quoted" <i>summary</i>\n---\nEnd early </textarea><b>injected</b> &lt;b&gt;\n',
+  'shows-html.md':
+    '---\nTitle: Shows HTML\n---\nShow &lt;a href="https://example.com"&gt;link&lt;/a&gt; and `<b>` as text. Fish &amp; chips. Searchword here.\n',
   'guide/meta': 'Title: User Guides\n',
   'guide/start.md': '---\nTitle: Getting Started\n---\nStart here.\n',
   'guide/advanced/deep.md': '---\nTitle: Deep Dive\n---\nDetails.\n',
@@ -163,6 +165,23 @@ describe('site features: navigation and files', () => {
     // A closing tag may be split across lines, as in </a\n>
     const closed = results.text.match(/<\/a\s*>/g).length;
     expect(closed).toBe(opened);
+  });
+
+  it('shows page text that looks like HTML as text in search results', async () => {
+    const results = await get(buildApp(), '/?search=searchword');
+    expect(results.status).toBe(200);
+    const excerpt = results.text.match(
+      /<div class="page-excerpt">([\s\S]*?)<\/div>/,
+    )[1];
+
+    expect(excerpt).toContain(
+      '&lt;a href=&quot;https://example.com&quot;&gt;link&lt;/a&gt;',
+    );
+    expect(excerpt).toContain('&lt;b&gt;');
+    expect(excerpt).toContain('Fish &amp; chips');
+    expect(excerpt).not.toMatch(/<(a|b)[\s>]/);
+    // The query is still highlighted, in the case the page uses
+    expect(excerpt).toContain('<span class="search-query">Searchword</span>');
   });
 });
 

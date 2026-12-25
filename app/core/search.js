@@ -1,5 +1,6 @@
 import path from 'node:path';
 import { glob } from 'glob';
+import escape from 'lodash/escape.js';
 import content_processors from '../functions/contentProcessors.js';
 import utils from './utils.js';
 import page_handler from './page.js';
@@ -79,14 +80,27 @@ async function processSearchResult(contentDir, config, query, result) {
   }
   const parts = page.slug.split('/');
   page.category = parts.length > 1 ? parts[0] : null;
-  if (page.excerpt) {
-    const escaped = query.replaceAll(/[.*+?^${}()|[\]\\]/g, String.raw`\$&`);
-    page.excerpt = page.excerpt.replaceAll(
-      new RegExp(`(${escaped})`, 'gim'),
-      '<span class="search-query">$1</span>',
-    );
-  }
+  page.excerpt = highlightExcerpt(page.excerpt, query);
   return page;
+}
+
+// The excerpt is plain text, and the theme shows it as HTML so the query can
+// be highlighted: escape all of it, and mark the matches of the query. The
+// matches are found in the plain text, so one never splits an entity.
+function highlightExcerpt(text, query) {
+  const pattern = query.replaceAll(/[.*+?^${}()|[\]\\]/g, String.raw`\$&`);
+  if (!pattern) {
+    return escape(text);
+  }
+  // With the query in a capture group, every odd part is a match
+  return text
+    .split(new RegExp(`(${pattern})`, 'i'))
+    .map((part, i) =>
+      i % 2 === 1
+        ? `<span class="search-query">${escape(part)}</span>`
+        : escape(part),
+    )
+    .join('');
 }
 
 export default handler;
