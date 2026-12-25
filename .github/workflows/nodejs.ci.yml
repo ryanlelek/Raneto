@@ -14,7 +14,6 @@ permissions:
 
 jobs:
   build:
-    environment: build
     strategy:
       matrix:
         # Windows is currently borked
@@ -22,7 +21,7 @@ jobs:
         # Disabling for now
         # windows-latest
         os: [ubuntu-latest]
-        node_version: [24.x]
+        node_version: [26.x]
         # See supported Node.js release schedule at https://nodejs.org/en/about/releases/
 
     # OS List
@@ -30,10 +29,12 @@ jobs:
     runs-on: ${{ matrix.os }}
     steps:
       # https://github.com/marketplace/actions/checkout
-      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       # https://github.com/marketplace/actions/setup-node-js-environment
       - name: Use Node.js ${{ matrix.node_version }}
-        uses: actions/setup-node@53b83947a5a98c8d113130e565377fae1a50d02f # v6.3.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: ${{ matrix.node_version }}
           cache: 'npm'

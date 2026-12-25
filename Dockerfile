@@ -10,9 +10,10 @@ RUN mkdir -p /opt/raneto/content && chown -R node:node /opt/raneto
 # User node (Group node 1000)
 USER 1000
 
-# Copy package.json and install to cache
-COPY --chown=1000:1000 ./package.json .
-RUN npm install --omit=dev
+# Install the locked versions, without install scripts (no production
+# dependency needs one)
+COPY --chown=1000:1000 ./package.json ./package-lock.json ./
+RUN npm ci --omit=dev --ignore-scripts
 
 COPY --chown=1000:1000 . .
 

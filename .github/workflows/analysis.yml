@@ -1,6 +1,9 @@
 ---
-# This workflow will do a clean installation of node dependencies, cache/restore them, build the source code and run tests across different versions of node
+# This workflow will do a clean installation of node dependencies, build the source code, run tests with coverage and upload the results to Codecov and FOSSA
 # For more information see: https://docs.github.com/en/actions/automating-builds-and-tests/building-and-testing-nodejs
+# The two jobs are kept apart so that no job holding a stored secret runs
+# project or dependency code: the coverage job runs the tests but uploads with
+# a short-lived OIDC token, and the FOSSA job holds its key but runs no npm.
 
 name: Code Analysis
 on:
@@ -9,34 +12,61 @@ on:
   pull_request:
     branches: ['main']
 
-permissions:
-  contents: read
+permissions: {}
 
 jobs:
-  build:
-    environment: build
+  coverage:
     # OS List
     # https://docs.github.com/en/actions/using-github-hosted-runners/about-github-hosted-runners/about-github-hosted-runners#standard-github-hosted-runners-for-public-repositories
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      # Codecov upload without a stored token. Pull requests from forks get no
+      # OIDC token and fall back to Codecov's tokenless fork upload.
+      id-token: write
     steps:
       # https://github.com/marketplace/actions/checkout
-      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
-      # https://github.com/marketplace/actions/setup-node-js-environment
-      - name: Use Node.js 24.x
-        uses: actions/setup-node@53b83947a5a98c8d113130e565377fae1a50d02f # v6.3.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          node-version: 24.x
+          persist-credentials: false
+      # https://github.com/marketplace/actions/setup-node-js-environment
+      - name: Use Node.js 26.x
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26.x
           #cache: 'npm'
-      - run: npm ci
+      - run: npm ci --ignore-scripts
       - run: npm run build --if-present
       - run: npm run unit
       # https://github.com/marketplace/actions/codecov
       - name: Upload coverage reports to Codecov
-        uses: codecov/codecov-action@671740ac38dd9b0130fbe1cec585b89eea48d3de # v5.5.2
+        uses: codecov/codecov-action@84b928902c8a96b3233d9019a0c1384c2a593d32 # v7.2.0
+        # Pushes and pull requests from this repository's own branches upload
+        # with OIDC and fail the run if the upload fails, so a broken upload
+        # is seen. Pull requests from forks get no OIDC token and use
+        # Codecov's tokenless fork upload, which doesn't fail the run.
         with:
-          token: ${{ secrets.CODECOV_TOKEN }}
+          use_oidc: ${{ !github.event.pull_request.head.repo.fork }}
+          fail_ci_if_error: ${{ !github.event.pull_request.head.repo.fork }}
+          # Codecov CLI, checked against Codecov's signature before it runs
+          version: v11.4.0
+
+  fossa:
+    # The key is only given to runs of reviewed code on main
+    if: github.event_name == 'push'
+    environment: build
+    # OS List
+    # https://docs.github.com/en/actions/using-github-hosted-runners/about-github-hosted-runners/about-github-hosted-runners#standard-github-hosted-runners-for-public-repositories
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      # https://github.com/marketplace/actions/checkout
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       # https://github.com/marketplace/actions/official-fossa-action
       - name: Upload to FOSSA
-        uses: fossas/fossa-action@c414b9ad82eaad041e47a7cf62a4f02411f427a0 # v1.8.0
+        uses: fossas/fossa-action@29693cc50323968e039056be419b32989fc5880c # v2.0.0
         with:
           api-key: ${{ secrets.FOSSA_API_KEY }}

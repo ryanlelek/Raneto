@@ -2,6 +2,7 @@
 
 ## UNRELEASED / v0.18.2
 
+- **[BREAKING]** Minimum Node.js is v26.15.1 LTS
 - **[BREAKING]** Replacing config "analytics" with "google_analytics_id"
 - **[Fix]** Support editing pages in nested subcategories
   - contributed by **@dkuhlman** in #407 fixes #406
@@ -16,6 +17,8 @@
 - **[Edit]** Template customization tutorial covers installing a theme from npm
   - contributed by **@chris2fr** in #410
 - **[Fix]** Page headers end at the first closing `---` or `*/`, so a later horizontal rule or comment no longer cuts the page short; headers with Windows line endings are read
+- **[Fix]** Container image installs the locked dependency versions, without install scripts
+- **[Fix]** GitHub Actions: Docker releases only from version tags or main, Codecov uploads without a stored token, the FOSSA key is kept out of jobs that run npm, and checkouts don't keep the token
 - **[Fix]** Container no longer packages "content" directory
 - **[Edit]** Improving default configuration and validation
 - **[Add]** config.csp_nonce boolean
