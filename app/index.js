@@ -161,9 +161,16 @@ function initialize(
   const allowHttp = config.insecure_allow_http === true;
   cspDirectives.upgradeInsecureRequests = allowHttp ? null : [];
 
+  // Google Analytics 4, as Google's CSP guide lists it: GA4 sends to regional
+  // hosts such as region1.google-analytics.com.
+  // Images are already allowed by img-src https:
   if (config.google_analytics_id) {
-    cspDirectives.scriptSrc.push('https://www.googletagmanager.com');
-    cspDirectives.connectSrc.push('https://www.google-analytics.com');
+    cspDirectives.scriptSrc.push('https://*.googletagmanager.com');
+    cspDirectives.connectSrc.push(
+      'https://*.google-analytics.com',
+      'https://*.analytics.google.com',
+      'https://*.googletagmanager.com',
+    );
   }
 
   if (config.csp_nonce === true) {

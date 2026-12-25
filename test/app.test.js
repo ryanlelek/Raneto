@@ -118,11 +118,15 @@ describe('app: public site without authentication', () => {
     const first = await get(app, '/');
     const second = await get(app, '/');
 
-    expect(cspDirective(first, 'script-src')).toContain(
-      'https://www.googletagmanager.com',
-    );
-    expect(cspDirective(first, 'connect-src')).toContain(
-      'https://www.google-analytics.com',
+    // The sources Google's CSP guide lists for GA4, regional hosts included
+    const sources = (name) => cspDirective(first, name).split(' ');
+    expect(sources('script-src')).toContain('https://*.googletagmanager.com');
+    expect(sources('connect-src')).toEqual(
+      expect.arrayContaining([
+        'https://*.google-analytics.com',
+        'https://*.analytics.google.com',
+        'https://*.googletagmanager.com',
+      ]),
     );
 
     // Scripts and styles share one nonce per response, the page hands that

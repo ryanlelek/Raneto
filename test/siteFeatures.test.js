@@ -130,6 +130,36 @@ describe('site features: rendering pages', () => {
   });
 });
 
+describe('site features: Google Analytics', () => {
+  it('loads Google Analytics from script files, so it works without CSP nonces', async () => {
+    const app = buildApp({
+      google_analytics_id: 'G-TEST123',
+      csp_nonce: false,
+    });
+    const page = await get(app, '/quote');
+    expect(page.status).toBe(200);
+
+    expect(page.text).toContain(
+      'src="https://www.googletagmanager.com/gtag/js?id=G-TEST123"',
+    );
+    expect(page.text).toMatch(
+      /<script\s+src="\/scripts\/analytics\.js"\s+data-ga-id="G-TEST123"/,
+    );
+    // Every script is a file: the CSP blocks inline scripts without a nonce
+    const scripts = page.text.match(/<script\b[^>]*>/g);
+    expect(scripts.filter((tag) => !/\ssrc=/.test(tag))).toEqual([]);
+
+    const script = await get(app, '/scripts/analytics.js');
+    expect(script.status).toBe(200);
+    expect(script.text).toContain('gaId');
+
+    // Nothing is loaded without an ID
+    const plain = await get(buildApp(), '/quote');
+    expect(plain.text).not.toContain('googletagmanager');
+    expect(plain.text).not.toContain('analytics.js');
+  });
+});
+
 describe('site features: navigation and files', () => {
   it('shows folder titles from meta files and nested folders on home and in the menu', async () => {
     const app = buildApp();
