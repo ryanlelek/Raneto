@@ -1,18 +1,10 @@
 // Broad end-to-end tests of the assembled app (app/index.js)
 // driven over HTTP with supertest
 import crypto from 'node:crypto';
-import path from 'node:path';
 import request from 'supertest';
 import initialize from '../app/index.js';
-import { createConfig, recordingLogger } from './configHelpers.js';
+import { createConfig, recordingLogger, THEME } from './configHelpers.js';
 
-const THEME_DIR = path.join(
-  import.meta.dirname,
-  '..',
-  'node_modules',
-  '@raneto',
-  'theme-default',
-);
 // A new random secret each run, like `openssl rand -base64 32`, so no fixed
 // secret lives in the repo and none is mistaken for a real one
 const SESSION_SECRET = crypto.randomBytes(32).toString('base64');
@@ -23,8 +15,7 @@ function buildApp(overrides = {}, { env = {}, logger } = {}) {
   const config = createConfig({
     session_secret: SESSION_SECRET,
     site_title: 'Test Docs',
-    theme_dir: THEME_DIR,
-    theme_name: 'dist',
+    ...THEME,
     ...overrides,
   });
   return initialize(config, {

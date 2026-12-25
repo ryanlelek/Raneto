@@ -1,4 +1,12 @@
 import path from 'node:path';
+import siteConfig from '../config/config.js';
+
+// The theme config/config.js uses, so end-to-end tests run against the same
+// theme as the app: the installed package, or a local theme linked there
+export const THEME = {
+  theme_dir: siteConfig.theme_dir,
+  theme_name: siteConfig.theme_name,
+};
 
 export function createConfig(overrides = {}) {
   return {
