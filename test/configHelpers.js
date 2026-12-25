@@ -16,3 +16,17 @@ export function createConfig(overrides = {}) {
     ...overrides,
   };
 }
+
+// A logger that records messages instead of printing them
+export function recordingLogger() {
+  return {
+    warnings: [],
+    logs: [],
+    warn(message) {
+      this.warnings.push(message);
+    },
+    log(message) {
+      this.logs.push(message);
+    },
+  };
+}

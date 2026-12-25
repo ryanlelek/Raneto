@@ -4,6 +4,8 @@
 
 - **[BREAKING]** Minimum Node.js is v26.15.1 LTS
 - **[BREAKING]** Replacing config "analytics" with "google_analytics_id"
+- **[Add]** initialize() options for embedding and tests: logger, env, requestLogging
+- **[Add]** End-to-end tests of the assembled app
 - **[Fix]** Support editing pages in nested subcategories
   - contributed by **@dkuhlman** in #407 fixes #406
 - **[Add]** config.trust_proxy for reverse proxy deployments

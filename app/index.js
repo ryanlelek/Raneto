@@ -2,7 +2,7 @@
 import crypto from 'node:crypto';
 import path from 'node:path';
 import express from 'express';
-import logger from 'morgan';
+import morgan from 'morgan';
 import cookie_parser from 'cookie-parser';
 import body_parser from 'body-parser';
 import moment from 'moment';
@@ -38,12 +38,19 @@ const SESSION_TTL_SECONDS = 86400; // 24 hours
 const SESSION_REAP_INTERVAL_SECONDS = 3600; // 1 hour
 const COOKIE_MAX_AGE_MS = 86400000; // 24 hours
 
-function initialize(config) {
+// Options are for embedding and tests; defaults match a normal server.
+//   logger:         where startup warnings go (console)
+//   env:            environment variables to read (process.env)
+//   requestLogging: log each request with morgan (true)
+function initialize(
+  config,
+  { logger = console, env = process.env, requestLogging = true } = {},
+) {
   // Apply environment variable overrides (highest priority)
-  applyEnvOverrides(config);
+  applyEnvOverrides(config, env);
 
   // Validate configuration
-  validateConfig(config);
+  validateConfig(config, logger);
 
   // Load Translations
   if (!config.locale) {
@@ -78,11 +85,11 @@ function initialize(config) {
   const router = express.Router();
 
   // Set IP Address and Port
-  if (process.env.HOST) {
-    console.warn('HOST is deprecated; use ADDRESS instead');
+  if (env.HOST) {
+    logger.warn('HOST is deprecated; use ADDRESS instead');
   }
-  app.set('host', process.env.ADDRESS || process.env.HOST || '127.0.0.1');
-  app.set('port', process.env.PORT || 8080);
+  app.set('host', env.ADDRESS || env.HOST || '127.0.0.1');
+  app.set('port', env.PORT || 8080);
 
   // set locale as date and time format
   moment.locale(config.locale);
@@ -108,7 +115,9 @@ function initialize(config) {
   app.engine('html', mustacheExpress(path.join(viewsDir, 'partials'), '.html'));
 
   // Setup Express
-  app.use(logger('dev'));
+  if (requestLogging) {
+    app.use(morgan('dev'));
+  }
 
   // Rate limiting - 200 requests per minute per IP
   app.use(
@@ -199,7 +208,7 @@ function initialize(config) {
         saveUninitialized: false,
         cookie: {
           maxAge: COOKIE_MAX_AGE_MS,
-          secure: process.env.NODE_ENV === 'production',
+          secure: env.NODE_ENV === 'production',
           httpOnly: true,
           sameSite: 'Lax',
         },
@@ -258,7 +267,7 @@ function initialize(config) {
   // Wrap App if base_url is set
   if (config.base_url !== '' && config.nowrap !== true) {
     const wrapApp = express();
-    wrapApp.set('port', process.env.PORT || 8080);
+    wrapApp.set('port', env.PORT || 8080);
     wrapApp.use(config.base_url, app);
     return wrapApp;
   } else {

@@ -1,6 +1,7 @@
 import path from 'node:path';
 import validateConfig from '../app/core/configValidation.js';
 import languageLoad from '../app/core/language.js';
+import { recordingLogger } from './configHelpers.js';
 
 const validBase = {
   session_secret: 'a-valid-session-secret-for-testing-purposes',
@@ -8,19 +9,6 @@ const validBase = {
   image_url: '/images',
   base_url: '',
 };
-
-function recordingLogger() {
-  return {
-    warnings: [],
-    logs: [],
-    warn(message) {
-      this.warnings.push(message);
-    },
-    log(message) {
-      this.logs.push(message);
-    },
-  };
-}
 
 describe('#validateConfig()', () => {
   // Session secret
