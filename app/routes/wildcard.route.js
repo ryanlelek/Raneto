@@ -125,6 +125,15 @@ function routeWildcard(config) {
 
       const authContext = getAuthContext(config, req.session);
 
+      // The page's own file, so "/" links to index.md, on this site whatever
+      // Host the request named
+      const pagePath = path
+        .relative(contentDirResolved, safeFilePath)
+        .replace(/\.md$/, '')
+        .split(path.sep)
+        .map(encodeURIComponent)
+        .join('/');
+
       return res.render(render, {
         config,
         pages: buildNestedPages(pageList),
@@ -133,6 +142,7 @@ function routeWildcard(config) {
         current_url: `${req.protocol}://${req.get('host')}${
           config.path_prefix
         }${req.originalUrl}`,
+        edit_url: `${config.base_url}/${pagePath}/edit`,
         body_class: `${template}-${content_processors.cleanString(slug)}`,
         last_modified: await utils.getLastModified(config, meta, safeFilePath),
         lang: config.lang,

@@ -291,6 +291,42 @@ describe('site features: editor', () => {
     ).resolves.toBeUndefined();
   });
 
+  it("links each page's Edit to its own file, the home page's index.md too", async () => {
+    // Its own content folder: an index.md replaces the home page
+    const dir = await fs.realpath(
+      await fs.mkdtemp(path.join(os.tmpdir(), 'raneto-index-')),
+    );
+    try {
+      await fs.mkdir(path.join(dir, 'sub'));
+      await fs.writeFile(path.join(dir, 'index.md'), 'Welcome.\n');
+      await fs.writeFile(path.join(dir, 'sub', 'page.md'), 'A page.\n');
+
+      for (const base of ['', '/kb']) {
+        const app = buildApp({
+          allow_editing: true,
+          content_dir: dir + path.sep,
+          base_url: base,
+        });
+        for (const [url, edit] of [
+          ['/', '/index/edit'],
+          ['/sub/page', '/sub/page/edit'],
+        ]) {
+          const page = await request(app)
+            .get(base + url)
+            .set('Host', 'attacker.example')
+            .timeout(REQUEST_TIMEOUT_MS);
+          expect(page.status).toBe(200);
+          // A link on this site, whatever Host the request named
+          const link = decodeHtml(page.text).match(/href="([^"]*\/edit)"/)[1];
+          expect(link).toBe(base + edit);
+          expect((await get(app, link)).status).toBe(200);
+        }
+      }
+    } finally {
+      await fs.rm(dir, { recursive: true, force: true });
+    }
+  });
+
   it('includes the Add Page and Delete dialogs whenever their buttons show', async () => {
     // Editing without authentication: the buttons need their dialogs
     const editable = await get(buildApp({ allow_editing: true }), '/quote');
