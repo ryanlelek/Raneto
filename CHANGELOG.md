@@ -12,6 +12,7 @@
 - **[Security]** Search results show page text that looks like HTML, such as `&lt;a href=…&gt;`, as text instead of turning it into tags
 - **[Fix]** Google Analytics (`config.google_analytics_id`) loads without CSP nonces, on the login page too
 - **[Fix]** The CSP allows the hosts Google Analytics 4 sends to, regional ones included (`*.google-analytics.com`, `*.analytics.google.com`, `*.googletagmanager.com`)
+- **[Fix]** The menu and home page list pages at any folder depth, not only three levels (#53, #365)
 - **[Fix]** Add Page and Delete work when editing is on without authentication (#218)
 - **[Edit]** End-to-end tests use the theme set in config/config.js, so a theme linked there for local development is tested too
 - **[Fix]** Support editing pages in nested subcategories

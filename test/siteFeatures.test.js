@@ -30,6 +30,8 @@ const FILES = {
   'guide/meta': 'Title: User Guides\n',
   'guide/start.md': '---\nTitle: Getting Started\n---\nStart here.\n',
   'guide/advanced/deep.md': '---\nTitle: Deep Dive\n---\nDetails.\n',
+  'guide/advanced/deeper/deepest/bottom.md':
+    '---\nTitle: Bottom Page\n---\nAt the bottom.\n',
   'images/files/report.txt': 'download me\n',
 };
 
@@ -173,6 +175,23 @@ describe('site features: navigation and files', () => {
     expect(page).toContain('User Guides');
     expect(page).toContain('href="/guide/advanced/deep"');
     expect((await get(app, '/guide/advanced/deep')).status).toBe(200);
+  });
+
+  it('lists pages at any folder depth on home and in the menu', async () => {
+    const app = buildApp();
+    const link = 'href="/guide/advanced/deeper/deepest/bottom"';
+
+    for (const url of ['/', '/guide/start']) {
+      const html = decodeHtml((await get(app, url)).text);
+      expect(html).toContain(link);
+      expect(html).toContain('Bottom Page');
+      // Every folder on the way is shown by name
+      expect(html).toMatch(/>\s*Deeper\s*</);
+      expect(html).toMatch(/>\s*Deepest\s*</);
+    }
+    expect(
+      (await get(app, '/guide/advanced/deeper/deepest/bottom')).status,
+    ).toBe(200);
   });
 
   it('serves files under image_url without listing them as pages', async () => {
