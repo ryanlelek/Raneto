@@ -14,7 +14,10 @@ async function handler(activePageSlug, config) {
   const baseSlug = activePageSlug.split(/[\\/]/).slice(0, -1).join('/');
   const contentDir = utils.normalizeDir(path.normalize(config.content_dir));
 
-  const files = await glob(path.join(contentDir, '**', '*'));
+  // glob returns files in no particular order, sort them alphabetically
+  const files = (await glob(path.join(contentDir, '**', '*'))).toSorted(
+    (a, b) => a.localeCompare(b, 'en'),
+  );
   const filesProcessed = [];
 
   filesProcessed.push({
