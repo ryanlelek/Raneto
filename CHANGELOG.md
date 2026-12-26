@@ -18,6 +18,7 @@
 - **[Edit]** End-to-end tests use the theme set in config/config.js, so a theme linked there for local development is tested too
 - **[Fix]** Pages and categories without a sort value are listed alphabetically again
   - contributed by **@Mikeyp170** in #419 fixes #389
+- **[Edit]** Sort pages one folder level at a time without the .md extension, so shorter names come first
 - **[Fix]** Support editing pages in nested subcategories
   - contributed by **@dkuhlman** in #407 fixes #406
 - **[Add]** config.trust_proxy for reverse proxy deployments

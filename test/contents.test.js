@@ -27,8 +27,9 @@ describe('#getPages()', () => {
       'example-page',
       'example-russian',
       'hidden-page',
-      'page-with-bom-yaml',
+      // A name comes before longer names it starts with
       'page-with-bom',
+      'page-with-bom-yaml',
       'special-chars',
       'sub/',
     ]);

@@ -8,6 +8,26 @@ import content_processors from '../functions/contentProcessors.js';
 
 const metaBool = (value, fallback) => (value ? value === 'true' : fallback);
 
+const collator = new Intl.Collator('en');
+
+// Alphabetical order of file paths, one folder level at a time and without
+// the .md extension, so a name comes before longer names it starts with
+// ("install" before "install-guide") and a folder before its siblings with
+// longer names ("guide/..." before "guide-two"), whatever order the locale
+// gives "-", "." and "/"
+function comparePaths(a, b) {
+  const partsA = a.replace(/\.md$/, '').split(/[\\/]/);
+  const partsB = b.replace(/\.md$/, '').split(/[\\/]/);
+  const shared = Math.min(partsA.length, partsB.length);
+  for (let i = 0; i < shared; i++) {
+    const order = collator.compare(partsA[i], partsB[i]);
+    if (order !== 0) {
+      return order;
+    }
+  }
+  return partsA.length - partsB.length;
+}
+
 // TODO: Scan on start/change, not on every request
 async function handler(activePageSlug, config) {
   activePageSlug = activePageSlug || '';
@@ -16,7 +36,7 @@ async function handler(activePageSlug, config) {
 
   // glob returns files in no particular order, sort them alphabetically
   const files = (await glob(path.join(contentDir, '**', '*'))).toSorted(
-    (a, b) => a.localeCompare(b, 'en'),
+    comparePaths,
   );
   const filesProcessed = [];
 
