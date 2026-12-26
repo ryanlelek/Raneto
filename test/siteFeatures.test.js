@@ -259,6 +259,38 @@ async function editorText(app, page) {
 }
 
 describe('site features: editor', () => {
+  it('adds pages to the folder whose Add Page button was used, at any depth', async () => {
+    const app = buildApp({ allow_editing: true });
+    const html = decodeHtml((await get(app, '/guide/start')).text);
+
+    // Each button carries its folder's path, not its displayed title
+    // ("User Guides" is the folder guide); the main articles are the root
+    const buttons = html.match(/<button[^>]*class="add-page"[^>]*>/g);
+    const folders = buttons.map(
+      (tag) => tag.match(/data-category="([^"]*)"/)?.[1],
+    );
+    expect(folders).toEqual(
+      expect.arrayContaining([
+        '',
+        'guide',
+        'guide/advanced',
+        'guide/advanced/deeper',
+      ]),
+    );
+    expect(folders).not.toContain(undefined);
+
+    // The server puts the page in that folder
+    const created = await request(app)
+      .post('/rn-add-page')
+      .type('form')
+      .send({ name: 'added-page', category: 'guide/advanced' })
+      .timeout(REQUEST_TIMEOUT_MS);
+    expect(created.body.status).toBe(0);
+    await expect(
+      fs.access(path.join(contentDir, 'guide', 'advanced', 'added-page.md')),
+    ).resolves.toBeUndefined();
+  });
+
   it('includes the Add Page and Delete dialogs whenever their buttons show', async () => {
     // Editing without authentication: the buttons need their dialogs
     const editable = await get(buildApp({ allow_editing: true }), '/quote');
