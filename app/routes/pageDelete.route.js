@@ -32,6 +32,14 @@ function routePageDelete(config) {
 
     filepath = await resolveFilepath(filepath);
 
+    // Pages only: renaming a folder would hide every page in it
+    if ((await fs.stat(filepath).catch(() => null))?.isDirectory()) {
+      return res.json({
+        status: 1,
+        message: config.lang.api.invalidFile || 'Invalid file path',
+      });
+    }
+
     try {
       // Don't Delete
       // Rename to remove from listing

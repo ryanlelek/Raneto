@@ -51,6 +51,14 @@ function routeWildcard(config) {
 
     safeFilePath = await resolveFilepath(safeFilePath);
 
+    // A folder's page is its index.md: the menu links sub/index.md as /sub/
+    const isFolder = Boolean(
+      (await fs.stat(safeFilePath).catch(() => null))?.isDirectory(),
+    );
+    if (isFolder) {
+      safeFilePath = path.join(safeFilePath, 'index.md');
+    }
+
     // Re-validate after .md append
     safeFilePath = path.resolve(safeFilePath);
     if (!safeFilePath.startsWith(contentDirResolved)) {
@@ -66,6 +74,29 @@ function routeWildcard(config) {
       error.status = 404;
       error.message = config.lang.error['404'];
       return next(error);
+    }
+
+    // One address per page, so relative links in it resolve the same way: a
+    // folder's page ends in "/" (its links are inside the folder), any other
+    // page doesn't. The address is built from the file, never copied from the
+    // request, so it stays on this site.
+    const viewing = !filePathOrig.endsWith(suffix);
+    const trailingSlash = slug.length > 1 && slug.endsWith('/');
+    if (viewing && isFolder !== trailingSlash) {
+      const parts = path
+        .relative(
+          contentDirResolved,
+          isFolder ? path.dirname(safeFilePath) : safeFilePath,
+        )
+        .replace(/\.md$/, '')
+        .split(path.sep)
+        .map(encodeURIComponent);
+      const queryAt = req.url.indexOf('?');
+      const query = queryAt === -1 ? '' : req.url.slice(queryAt);
+      return res.redirect(
+        301,
+        `${config.base_url}/${parts.join('/')}${isFolder ? '/' : ''}${query}`,
+      );
     }
 
     // Process Markdown files
@@ -125,14 +156,13 @@ function routeWildcard(config) {
 
       const authContext = getAuthContext(config, req.session);
 
-      // The page's own file, so "/" links to index.md, on this site whatever
-      // Host the request named
-      const pagePath = path
+      // The page's own file ("/" is index.md, "/sub/" is sub/index.md), for
+      // the theme's Edit and Delete; links stay on this site whatever Host the
+      // request named
+      const fileParts = path
         .relative(contentDirResolved, safeFilePath)
         .replace(/\.md$/, '')
-        .split(path.sep)
-        .map(encodeURIComponent)
-        .join('/');
+        .split(path.sep);
 
       return res.render(render, {
         config,
@@ -142,7 +172,8 @@ function routeWildcard(config) {
         current_url: `${req.protocol}://${req.get('host')}${
           config.path_prefix
         }${req.originalUrl}`,
-        edit_url: `${config.base_url}/${pagePath}/edit`,
+        edit_url: `${config.base_url}/${fileParts.map(encodeURIComponent).join('/')}/edit`,
+        file_path: fileParts.join('/'),
         body_class: `${template}-${content_processors.cleanString(slug)}`,
         last_modified: await utils.getLastModified(config, meta, safeFilePath),
         lang: config.lang,

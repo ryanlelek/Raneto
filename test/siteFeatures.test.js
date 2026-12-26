@@ -291,15 +291,18 @@ describe('site features: editor', () => {
     ).resolves.toBeUndefined();
   });
 
-  it("links each page's Edit to its own file, the home page's index.md too", async () => {
+  it("opens index.md pages at their menu links, and links Edit to each page's own file", async () => {
     // Its own content folder: an index.md replaces the home page
     const dir = await fs.realpath(
       await fs.mkdtemp(path.join(os.tmpdir(), 'raneto-index-')),
     );
     try {
       await fs.mkdir(path.join(dir, 'sub'));
+      await fs.mkdir(path.join(dir, 'no-index'));
       await fs.writeFile(path.join(dir, 'index.md'), 'Welcome.\n');
+      await fs.writeFile(path.join(dir, 'sub', 'index.md'), 'Sub index.\n');
       await fs.writeFile(path.join(dir, 'sub', 'page.md'), 'A page.\n');
+      await fs.writeFile(path.join(dir, 'no-index', 'page.md'), 'Other.\n');
 
       for (const base of ['', '/kb']) {
         const app = buildApp({
@@ -307,21 +310,71 @@ describe('site features: editor', () => {
           content_dir: dir + path.sep,
           base_url: base,
         });
-        for (const [url, edit] of [
-          ['/', '/index/edit'],
-          ['/sub/page', '/sub/page/edit'],
+        for (const [url, edit, text] of [
+          ['/', '/index/edit', 'Welcome.'],
+          ['/sub/', '/sub/index/edit', 'Sub index.'],
+          ['/sub/page', '/sub/page/edit', 'A page.'],
         ]) {
           const page = await request(app)
             .get(base + url)
             .set('Host', 'attacker.example')
             .timeout(REQUEST_TIMEOUT_MS);
           expect(page.status).toBe(200);
+          expect(page.text).toContain(text);
           // A link on this site, whatever Host the request named
           const link = decodeHtml(page.text).match(/href="([^"]*\/edit)"/)[1];
           expect(link).toBe(base + edit);
           expect((await get(app, link)).status).toBe(200);
         }
+
+        // One address per page: a folder's ends in "/", any other page's
+        // doesn't. The query string is kept, and the address is this site's
+        for (const [url, location] of [
+          ['/sub', '/sub/'],
+          ['/sub?search=x', '/sub/?search=x'],
+          ['/sub/page/', '/sub/page'],
+        ]) {
+          const moved = await get(app, base + url);
+          expect(moved.status).toBe(301);
+          expect(moved.headers.location).toBe(base + location);
+        }
+        // Paths that would leave the site are not pages
+        for (const url of [
+          '//attacker.example',
+          '//attacker.example/',
+          '//sub',
+        ]) {
+          const away = await get(app, base + url);
+          expect(away.status).toBe(404);
+          expect(away.headers.location).toBeUndefined();
+        }
+
+        // The menu links the folder's index.md as the folder
+        const menu = decodeHtml((await get(app, `${base}/sub/page`)).text);
+        expect(menu).toContain(`href="${base}/sub/"`);
+        // A folder without an index.md is still not a page
+        expect((await get(app, `${base}/no-index/`)).status).toBe(404);
+
+        // Delete on the folder's page names its index.md, not the folder
+        const folderPage = decodeHtml((await get(app, `${base}/sub/`)).text);
+        expect(folderPage).toMatch(
+          /id="delete-page-confirm"[^>]*data-file="sub\/index"/,
+        );
       }
+
+      // Deleting a page never hides a whole folder
+      const refused = await request(
+        buildApp({ allow_editing: true, content_dir: dir + path.sep }),
+      )
+        .post('/rn-delete')
+        .type('form')
+        .send({ file: 'sub' })
+        .timeout(REQUEST_TIMEOUT_MS);
+      expect(refused.body.status).toBe(1);
+      await expect(
+        fs.stat(path.join(dir, 'sub', 'index.md')),
+      ).resolves.toBeTruthy();
+      await expect(fs.stat(path.join(dir, 'sub.del'))).rejects.toThrow();
     } finally {
       await fs.rm(dir, { recursive: true, force: true });
     }
