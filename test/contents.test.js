@@ -8,7 +8,8 @@ describe('#getPages()', () => {
   it('returns an array of categories and pages', async () => {
     const result = await contents_handler(null, config);
     expect(result[0]).toHaveProperty('is_index', true);
-    expect(result[0].files[0]).toHaveProperty(
+    expect(result[0].files[0]).toHaveProperty('title', 'Example Page');
+    expect(result[0].files[1]).toHaveProperty(
       'title',
       'Special Characters Page',
     );
@@ -16,10 +17,35 @@ describe('#getPages()', () => {
     expect(result[1].files[0]).toHaveProperty('title', 'Example Sub Page');
   });
 
+  it('sorts pages and categories alphabetically without sort values', async () => {
+    const result = await contents_handler(null, {
+      ...config,
+      page_sort_meta: '',
+      category_sort: false,
+    });
+    expect(result[0].files.map((file) => file.slug)).toEqual([
+      'example-page',
+      'example-russian',
+      'hidden-page',
+      'page-with-bom-yaml',
+      'page-with-bom',
+      'special-chars',
+      'sub/',
+    ]);
+    expect(result.map((category) => category.slug)).toEqual([
+      '.',
+      'sub',
+      'sub/sorted_dir',
+      'sub/sub2',
+      'sub/not_on_home',
+    ]);
+  });
+
   it('marks activePageSlug as active', async () => {
     const result = await contents_handler('/special-chars', config);
     expect(result[0]).toHaveProperty('active', true);
-    expect(result[0].files[0]).toHaveProperty('active', true);
+    expect(result[0].files[0]).toHaveProperty('active', false);
+    expect(result[0].files[1]).toHaveProperty('active', true);
     expect(result[1]).toHaveProperty('active', false);
     expect(result[1].files[0]).toHaveProperty('active', false);
   });
