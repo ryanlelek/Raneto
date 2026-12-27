@@ -5,6 +5,7 @@ import getFilepath, {
   parseFileParam,
 } from '../functions/getFilepath.js';
 import createMetaInfo from '../functions/createMetaInfo.js';
+import content_processors from '../functions/contentProcessors.js';
 import normalizeLineEndings from '../functions/normalizeLineEndings.js';
 
 function routePageEdit(config) {
@@ -34,11 +35,29 @@ function routePageEdit(config) {
 
     filepath = await resolveFilepath(filepath);
 
+    // The header fields the editor doesn't show are kept. A header that can't
+    // be read is not saved over, so nothing in it is lost.
+    let otherFields = {};
+    try {
+      otherFields = content_processors.readHeaderFields(
+        await fs.readFile(filepath, 'utf8'),
+      );
+    } catch (error) {
+      if (error.code !== 'ENOENT') {
+        console.error('Page edit error:', error.message);
+        return res.json({
+          status: 1,
+          message: config.lang.api.pageNotSaved || 'An error occurred',
+        });
+      }
+    }
+
     // Create content with metadata header and sanitized body
     const meta = createMetaInfo(
       req.body.meta_title,
       req.body.meta_description,
       req.body.meta_sort,
+      otherFields,
     );
     let sanitizedContent = meta + normalizeLineEndings(req.body.content);
     if (!sanitizedContent.endsWith('\n')) {

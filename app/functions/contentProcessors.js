@@ -72,9 +72,10 @@ function stripMeta(markdownContent) {
   return markdownContent.trim();
 }
 
-// Parse "Key: value" lines of a legacy /* */ meta block
-function parseLegacyMeta(metaString) {
-  const meta = {};
+// "Key: value" lines of a legacy /* */ meta block, keys as written
+function parseLegacyFields(metaString) {
+  // No prototype, so a key such as __proto__ is kept as a field
+  const fields = Object.create(null);
   for (const line of metaString.split('\n')) {
     const colonIndex = line.indexOf(': ');
     if (colonIndex <= 0) {
@@ -83,10 +84,59 @@ function parseLegacyMeta(metaString) {
     const key = line.substring(0, colonIndex).trim();
     const value = line.substring(colonIndex + 2).trim();
     if (key && value) {
-      meta[cleanString(key, true)] = value;
+      fields[key] = value;
     }
   }
+  return fields;
+}
+
+// Parse "Key: value" lines of a legacy /* */ meta block
+function parseLegacyMeta(metaString) {
+  const meta = {};
+  for (const [key, value] of Object.entries(parseLegacyFields(metaString))) {
+    meta[cleanString(key, true)] = value;
+  }
   return meta;
+}
+
+// A legacy value as YAML would read it, when it's a number or true/false
+function legacyValue(value) {
+  let parsed;
+  try {
+    parsed = yaml.load(value, { schema: yaml.CORE_SCHEMA });
+  } catch {
+    return value;
+  }
+  return typeof parsed === 'number' || typeof parsed === 'boolean'
+    ? parsed
+    : value;
+}
+
+// The page's header fields with their keys and values as written, so the
+// editor can save the page without losing them. Throws when a YAML header
+// can't be read.
+function readHeaderFields(markdownContent) {
+  const legacy = markdownContent.match(META_REGEX);
+  if (legacy) {
+    return Object.fromEntries(
+      Object.entries(parseLegacyFields(legacy[1].trim())).map(
+        ([key, value]) => [key, legacyValue(value)],
+      ),
+    );
+  }
+  const header = markdownContent.match(META_REGEX_YAML);
+  if (!header) {
+    return {};
+  }
+  // CORE_SCHEMA keeps dates as written instead of turning them into Dates
+  const fields = yaml.load(header[1] ?? '', { schema: yaml.CORE_SCHEMA });
+  if (fields === null || fields === undefined) {
+    return {};
+  }
+  if (typeof fields !== 'object' || Array.isArray(fields)) {
+    throw new TypeError('The page header is not a set of "Key: value" fields');
+  }
+  return fields;
 }
 
 // Get metadata from Markdown content
@@ -178,4 +228,5 @@ export default {
   stripMeta,
   processMeta,
   processVars,
+  readHeaderFields,
 };

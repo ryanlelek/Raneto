@@ -103,6 +103,93 @@ describe('page edit route', () => {
     expect(meta.title).toBe('Page <draft>');
   });
 
+  it('keeps header fields the editor does not show', async () => {
+    const filePath = path.join(tmpDir, 'other-fields.md');
+    await fs.writeFile(
+      filePath,
+      [
+        '---',
+        'title: Old title',
+        'Description: Old description',
+        'Modified: 2016-09-14',
+        'Template: wide',
+        'Tags:',
+        '  - setup',
+        '  - install',
+        '---',
+        'Old content',
+      ].join('\n'),
+    );
+
+    const handler = route_page_edit(config);
+    // The description field was cleared in the editor
+    const req = createReq('other-fields', 'New content', {
+      title: 'New title',
+      sort: '2',
+    });
+    const res = createRes();
+    await handler(req, res);
+
+    expect(res._json.status).toBe(0);
+    const saved = await fs.readFile(filePath, 'utf8');
+    expect(saved).toBe(
+      [
+        '---',
+        'title: New title',
+        'Modified: 2016-09-14',
+        'Template: wide',
+        'Tags:',
+        '  - setup',
+        '  - install',
+        'Sort: 2',
+        '---',
+        'New content',
+        '',
+      ].join('\n'),
+    );
+    const meta = content_processors.processMeta(saved);
+    expect(meta.modified).toBe('2016-09-14');
+    expect(meta.template).toBe('wide');
+  });
+
+  it('keeps the fields of a /* */ header, written as YAML', async () => {
+    const filePath = path.join(tmpDir, 'legacy-fields.md');
+    await fs.writeFile(
+      filePath,
+      '/*\nTitle: Production Notes\nSort: 3\nShowOnHome: false\nOwner: @docs\n__proto__: kept\n*/\nOld content\n',
+    );
+
+    const handler = route_page_edit(config);
+    const req = createReq('legacy-fields', 'New content', {
+      title: 'Production Notes',
+      sort: '3',
+    });
+    await handler(req, createRes());
+
+    const saved = await fs.readFile(filePath, 'utf8');
+    expect(saved).toBe(
+      "---\nTitle: Production Notes\nSort: 3\nShowOnHome: false\nOwner: '@docs'\n__proto__: kept\n---\nNew content\n",
+    );
+    expect(content_processors.processMeta(saved).show_on_home).toBe('false');
+  });
+
+  it('refuses to save over a header it cannot read', async () => {
+    const filePath = path.join(tmpDir, 'broken-header.md');
+    const original = '---\nTitle: [unclosed\nOwner: docs team\n---\nOld\n';
+    await fs.writeFile(filePath, original);
+    const consoleError = jest
+      .spyOn(console, 'error')
+      .mockImplementation(() => {});
+
+    const handler = route_page_edit(config);
+    const res = createRes();
+    await handler(createReq('broken-header', 'New', { title: 'T' }), res);
+
+    expect(res._json.status).toBe(1);
+    expect(await fs.readFile(filePath, 'utf8')).toBe(original);
+    consoleError.mockRestore();
+  });
+
   it('rejects empty file parameter', async () => {
     const handler = route_page_edit(config);
     const req = createReq('', 'Content');
