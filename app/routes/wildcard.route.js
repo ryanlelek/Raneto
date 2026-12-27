@@ -65,6 +65,18 @@ function routeWildcard(config) {
       return next(error);
     }
 
+    // Only Markdown pages are served, and never a dotfile or a file in a
+    // dot folder (such as .git), which the menu doesn't list either
+    const hidden = path
+      .relative(contentDirResolved, safeFilePath)
+      .split(path.sep)
+      .some((part) => part.startsWith('.'));
+    if (hidden || path.extname(safeFilePath) !== '.md') {
+      const error = new Error(config.lang.error['404']);
+      error.status = 404;
+      return next(error);
+    }
+
     let content;
     try {
       content = await fs.readFile(safeFilePath, 'utf8');

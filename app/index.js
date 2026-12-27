@@ -283,7 +283,9 @@ function initialize(
 
   router.get('/sitemap.xml', readMiddleware, sitemapInit);
   router.get('/', readMiddleware, searchInit, homeInit);
-  router.get(/^([^.]*)/, readMiddleware, wildcardInit);
+  // Every other path, dots included (pages such as v1.2.md); the page route
+  // serves only .md files and never a dotfile
+  router.get(/^(.*)/, readMiddleware, wildcardInit);
 
   // Handle Errors
   router.use(handleError);

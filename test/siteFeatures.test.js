@@ -188,6 +188,72 @@ describe('site features: navigation and files', () => {
     expect((await get(app, '/guide/advanced/deep')).status).toBe(200);
   });
 
+  it('serves pages and folders with dots, dashes and underscores in their names', async () => {
+    const dir = await fs.realpath(
+      await fs.mkdtemp(path.join(os.tmpdir(), 'raneto-names-')),
+    );
+    const files = {
+      'v1.md': 'Version one.\n',
+      'v1.2.md': 'Version one point two.\n',
+      'my_file.md': 'Underscore page.\n',
+      'my-file.md': 'Dash page.\n',
+      'release.1.0/notes.md': 'Release notes.\n',
+      'release.1.0/meta': 'Title: Release 1.0\n',
+      '.hidden.md': 'Hidden page.\n',
+      '.git/config.md': 'Repository settings.\n',
+      'notes.txt': 'Plain text.\n',
+      LICENSE: 'License text.\n',
+    };
+    try {
+      for (const [name, text] of Object.entries(files)) {
+        const file = path.join(dir, name);
+        await fs.mkdir(path.dirname(file), { recursive: true });
+        await fs.writeFile(file, text);
+      }
+      const app = buildApp({
+        allow_editing: true,
+        content_dir: dir + path.sep,
+      });
+
+      const home = decodeHtml((await get(app, '/')).text);
+      for (const [url, text] of [
+        ['/v1', 'Version one.'],
+        ['/v1.2', 'Version one point two.'],
+        ['/my_file', 'Underscore page.'],
+        ['/my-file', 'Dash page.'],
+        ['/release.1.0/notes', 'Release notes.'],
+      ]) {
+        expect(home).toContain(`href="${url}"`);
+        const page = await get(app, url);
+        expect(page.status).toBe(200);
+        expect(page.text).toContain(text);
+      }
+      expect(home).toContain('Release 1.0');
+      expect((await get(app, '/v1.2/edit')).text).toContain(
+        'Version one point two.',
+      );
+
+      // Dotfiles, files that aren't pages and missing files are not found,
+      // and answer at once instead of hanging
+      for (const url of [
+        '/.hidden',
+        '/.hidden.md',
+        '/.git/config',
+        '/%2Egit/config',
+        '/notes.txt',
+        '/LICENSE',
+        '/release.1.0/meta',
+        '/scripts/missing.js.map',
+      ]) {
+        const response = await get(app, url);
+        expect([url, response.status]).toEqual([url, 404]);
+        expect(response.text).not.toMatch(/Hidden page|Repository settings/);
+      }
+    } finally {
+      await fs.rm(dir, { recursive: true, force: true });
+    }
+  });
+
   it('lists pages at any folder depth on home and in the menu', async () => {
     const app = buildApp();
     const link = 'href="/guide/advanced/deeper/deepest/bottom"';
