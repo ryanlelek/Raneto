@@ -4,12 +4,10 @@ import fs from 'fs-extra';
 import { marked } from 'marked';
 import toc from '@fixhq/markdown-toc';
 import sanitizeHtmlOutput from '../functions/sanitizeHtmlOutput.js';
-import buildNestedPages from '../functions/buildNestedPages.js';
-import excludeImageDirectory from '../functions/excludeImageDirectory.js';
 import getAuthContext from '../functions/getAuthContext.js';
 import { resolveFilepath } from '../functions/getFilepath.js';
+import menuPages from '../functions/menuPages.js';
 import content_processors from '../functions/contentProcessors.js';
-import contents_handler from '../core/contents.js';
 import utils from '../core/utils.js';
 import { gfmHeadingId } from 'marked-gfm-heading-id';
 
@@ -144,16 +142,6 @@ function routeWildcard(config) {
         content = sanitizeHtmlOutput(marked(content));
       }
 
-      const pageList = excludeImageDirectory(
-        config,
-        (await contents_handler(slug, config))
-          .filter((page) => page.show_on_menu)
-          .map((page) => {
-            page.files = page.files.filter((file) => file.show_on_menu);
-            return page;
-          }),
-      );
-
       const authContext = getAuthContext(config, req.session);
 
       // The page's own file ("/" is index.md, "/sub/" is sub/index.md), for
@@ -166,7 +154,7 @@ function routeWildcard(config) {
 
       return res.render(render, {
         config,
-        pages: buildNestedPages(pageList),
+        pages: await menuPages(config, slug),
         meta,
         content,
         current_url: `${req.protocol}://${req.get('host')}${

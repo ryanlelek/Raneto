@@ -12,6 +12,7 @@
 - **[Security]** Search results show page text that looks like HTML, such as `&lt;a href=…&gt;`, as text instead of turning it into tags
 - **[Fix]** Google Analytics (`config.google_analytics_id`) loads without CSP nonces, on the login page too
 - **[Fix]** The CSP allows the hosts Google Analytics 4 sends to, regional ones included (`*.google-analytics.com`, `*.analytics.google.com`, `*.googletagmanager.com`)
+- **[Fix]** Error pages show the menu, except to readers who must log in first (#137)
 - **[Fix]** Folder index.md pages open at their menu link, and Delete never hides a folder
 - **[Fix]** Edit on the home page opens index.md, and Edit links stay on this site (#288)
 - **[Fix]** Add Page works in subfolders and in folders titled by a meta file (#188, #385)

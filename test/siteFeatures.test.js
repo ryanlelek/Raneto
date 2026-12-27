@@ -132,6 +132,17 @@ describe('site features: rendering pages', () => {
   });
 });
 
+describe('site features: error pages', () => {
+  it('shows the menu and search on a missing page', async () => {
+    const page = await get(buildApp(), '/guide/missing-page');
+    expect(page.status).toBe(404);
+    const html = decodeHtml(page.text);
+    expect(html).toContain('href="/guide/start"');
+    expect(html).toContain('User Guides');
+    expect(html).toContain('name="search"');
+  });
+});
+
 describe('site features: Google Analytics', () => {
   it('loads Google Analytics from script files, so it works without CSP nonces', async () => {
     const app = buildApp({
