@@ -180,24 +180,27 @@ function processMeta(markdownContent) {
   return ret;
 }
 
-// Replace content variables in Markdown content
-function processVars(markdownContent, config) {
-  if (config.variables && Array.isArray(config.variables)) {
-    config.variables.forEach((v) => {
-      markdownContent = markdownContent.replaceAll(
-        new RegExp(`%${v.name}%`, 'g'),
-        v.content,
-      );
-    });
-  }
+// The %name% variables pages can use, in the order they are replaced:
+// config.variables, then base_url and image_url. The editor's preview gets
+// the same list.
+function contentVariables(config) {
+  const variables = Array.isArray(config.variables)
+    ? config.variables.map(({ name, content }) => ({ name, content }))
+    : [];
   if (config.base_url !== undefined) {
-    markdownContent = markdownContent.replaceAll('%base_url%', config.base_url);
+    variables.push({ name: 'base_url', content: config.base_url });
   }
   if (config.image_url !== undefined) {
-    markdownContent = markdownContent.replaceAll(
-      '%image_url%',
-      config.image_url,
-    );
+    variables.push({ name: 'image_url', content: config.image_url });
+  }
+  return variables;
+}
+
+// Replace content variables in Markdown content, names and contents as
+// written
+function processVars(markdownContent, config) {
+  for (const { name, content } of contentVariables(config)) {
+    markdownContent = markdownContent.replaceAll(`%${name}%`, () => content);
   }
   return markdownContent;
 }
@@ -227,6 +230,7 @@ async function extractDocument(contentDir, filePath, debug) {
 export default {
   cleanString,
   cleanObjectStrings,
+  contentVariables,
   extractDocument,
   slugToTitle,
   stripMeta,

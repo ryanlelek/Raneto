@@ -355,7 +355,8 @@ async function editorFields(app, page) {
     html: editor.text,
     text: decodeHtml(
       editor.text.match(
-        /<textarea id="entry-markdown">([\s\S]*?)<\/textarea>/,
+        // A browser drops one newline right after <textarea>
+        /<textarea\s+id="entry-markdown"[^>]*>\n?([\s\S]*?)<\/textarea>/,
       )[1],
     ),
     title: decodeHtml(field('entry-metainfo-title')[1]),
@@ -368,6 +369,29 @@ async function editorText(app, page) {
 }
 
 describe('site features: editor', () => {
+  it("gives the editor's preview the page's address and the variables to replace", async () => {
+    const app = buildApp({
+      allow_editing: true,
+      base_url: '/kb',
+      variables: [{ name: 'product', content: 'Raneto & "friends"' }],
+    });
+    const editor = await get(app, '/kb/guide/start/edit');
+    expect(editor.status).toBe(200);
+    const textarea = editor.text.match(
+      /<textarea\s+id="entry-markdown"[^>]*>/,
+    )[0];
+    const attribute = (name) =>
+      decodeHtml(textarea.match(new RegExp(`${name}="([^"]*)"`))[1]);
+
+    // Relative images resolve against the page, not its /edit address
+    expect(attribute('data-page-url')).toBe('/kb/guide/start');
+    expect(JSON.parse(attribute('data-variables'))).toEqual([
+      { name: 'product', content: 'Raneto & "friends"' },
+      { name: 'base_url', content: '/kb' },
+      { name: 'image_url', content: '/images' },
+    ]);
+  });
+
   it('adds pages to the folder whose Add Page button was used, at any depth', async () => {
     const app = buildApp({ allow_editing: true });
     const html = decodeHtml((await get(app, '/guide/start')).text);

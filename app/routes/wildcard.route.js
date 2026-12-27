@@ -166,6 +166,8 @@ function routeWildcard(config) {
         .replace(/\.md$/, '')
         .split(path.sep);
 
+      const pageUrl = `${config.base_url}/${fileParts.map(encodeURIComponent).join('/')}`;
+
       return res.render(render, {
         config,
         pages: await menuPages(config, slug),
@@ -174,7 +176,13 @@ function routeWildcard(config) {
         current_url: `${req.protocol}://${req.get('host')}${
           config.path_prefix
         }${req.originalUrl}`,
-        edit_url: `${config.base_url}/${fileParts.map(encodeURIComponent).join('/')}/edit`,
+        page_url: pageUrl,
+        edit_url: `${pageUrl}/edit`,
+        // For the editor's preview: the variables it replaces, as JSON
+        preview_variables:
+          render === 'edit'
+            ? JSON.stringify(content_processors.contentVariables(config))
+            : undefined,
         file_path: fileParts.join('/'),
         body_class: `${template}-${content_processors.cleanString(slug)}`,
         last_modified: await utils.getLastModified(config, meta, safeFilePath),

@@ -286,6 +286,34 @@ describe('#processVars()', () => {
     );
     expect(result).toEqual('This is some Markdown with a Test Variable.');
   });
+
+  it('replaces names and contents as written, with no pattern characters', () => {
+    const config = {
+      variables: [
+        { name: 'a.b', content: 'costs $& more' },
+        { name: 'price', content: '$5' },
+      ],
+    };
+    expect(content_processors.processVars('%a.b% %axb% %price%', config)).toBe(
+      'costs $& more %axb% $5',
+    );
+  });
+});
+
+describe('#contentVariables()', () => {
+  it('lists custom variables, then base_url and image_url, in the order they are replaced', () => {
+    const config = {
+      base_url: '/kb',
+      image_url: '/images',
+      variables: [{ name: 'product', content: 'Raneto' }],
+    };
+    expect(content_processors.contentVariables(config)).toEqual([
+      { name: 'product', content: 'Raneto' },
+      { name: 'base_url', content: '/kb' },
+      { name: 'image_url', content: '/images' },
+    ]);
+    expect(content_processors.contentVariables({})).toEqual([]);
+  });
 });
 
 describe('#extractDocument()', () => {

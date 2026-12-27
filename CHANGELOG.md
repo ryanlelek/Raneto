@@ -12,6 +12,7 @@
 - **[Security]** Search results show page text that looks like HTML, such as `&lt;a href=…&gt;`, as text instead of turning it into tags
 - **[Fix]** Google Analytics (`config.google_analytics_id`) loads without CSP nonces, on the login page too
 - **[Fix]** The CSP allows the hosts Google Analytics 4 sends to, regional ones included (`*.google-analytics.com`, `*.analytics.google.com`, `*.googletagmanager.com`)
+- **[Fix]** The editor preview shows images, links and percent-vars as the saved page does, with the same line breaks (#289, #376)
 - **[Fix]** A title taken from the first heading is shown once, and a header Title is no longer replaced by it (#208)
 - **[Fix]** E2E tests no longer fail at random when another program holds the same port on 127.0.0.1
 - **[Fix]** Pages with dots in their names open, and non-page files return 404 instead of hanging (#140, #209, #317)
