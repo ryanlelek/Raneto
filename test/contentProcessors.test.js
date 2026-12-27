@@ -121,6 +121,49 @@ describe('#processMeta()', () => {
   });
 });
 
+describe('#processMeta() title from the first heading', () => {
+  it.each([
+    ['a page with no header', '# My Topic\n\nText.\n'],
+    ['a page with an empty header', '---\n---\n# My Topic\n'],
+    [
+      'a YAML header without a title, then a blank line',
+      '---\nSort: 2\n---\n\n# My Topic\n',
+    ],
+    ['a /* */ header without a title', '/*\nSort: 2\n*/\n# My Topic\n'],
+    [
+      'closing hashes and Windows line endings',
+      '# My Topic ##\r\n\r\nText.\r\n',
+    ],
+  ])('takes the title from the first heading of %s', (_name, file) => {
+    const meta = content_processors.processMeta(file);
+    expect(meta.title).toBe('My Topic');
+    expect(meta.title_from_heading).toBe(true);
+  });
+
+  it.each([
+    ['YAML', '---\nTitle: Header Title\n---\n# Different Heading\n'],
+    ['/* */', '/*\nTitle: Header Title\n*/\n# Different Heading\n'],
+  ])('keeps the Title of a %s header', (_name, file) => {
+    const meta = content_processors.processMeta(file);
+    expect(meta.title).toBe('Header Title');
+    expect(meta.title_from_heading).toBeUndefined();
+  });
+
+  it.each([
+    ['text comes first', 'Intro.\n\n# Later Heading\n'],
+    [
+      'a rule and a heading come later',
+      '---\nSort: 1\n---\nIntro.\n\n---\n# Later Heading\n',
+    ],
+    ['the first heading is level 2', '## Section\n'],
+    ['the hash has no space after it', '#hashtag\n'],
+  ])('takes no title when %s', (_name, file) => {
+    const meta = content_processors.processMeta(file);
+    expect(meta.title).toBeUndefined();
+    expect(meta.title_from_heading).toBeUndefined();
+  });
+});
+
 describe('#stripMeta()', () => {
   it('strips meta comment block', () => {
     // TODO: DEPRECATED Non-YAML

@@ -28,6 +28,9 @@ const FILES = {
     '---\nTitle: Say "hi" &amp; <b>wave</b>\nDescription: A "quoted" <i>summary</i>\n---\nEnd early </textarea><b>injected</b> &lt;b&gt;\n',
   'shows-html.md':
     '---\nTitle: Shows HTML\n---\nShow &lt;a href="https://example.com"&gt;link&lt;/a&gt; and `<b>` as text. Fish &amp; chips. Searchword here.\n',
+  'heading-title.md': '# My Topic\n\nAbout my topic.\n',
+  'heading-and-title.md':
+    '---\nTitle: Header Title\n---\n# Different Heading\n\nText.\n',
   'guide/meta': 'Title: User Guides\n',
   'guide/start.md': '---\nTitle: Getting Started\n---\nStart here.\n',
   'guide/advanced/deep.md': '---\nTitle: Deep Dive\n---\nDetails.\n',
@@ -93,6 +96,30 @@ function decodeHtml(html) {
 }
 
 describe('site features: rendering pages', () => {
+  it('shows a title taken from the first heading once, and a header Title above a different heading', async () => {
+    const app = buildApp({ allow_editing: true });
+
+    const fromHeading = await get(app, '/heading-title');
+    expect(fromHeading.text.match(/<h1\b/g)).toHaveLength(1);
+    expect(fromHeading.text).toMatch(/<h1[^>]*>My Topic<\/h1>/);
+    expect(fromHeading.text).toMatch(/<title>\s*My Topic - Test Docs/);
+
+    const both = await get(app, '/heading-and-title');
+    expect(both.text).toMatch(/<h1 class="title">Header Title<\/h1>/);
+    expect(both.text).toMatch(/<h1[^>]*>Different Heading<\/h1>/);
+
+    const home = decodeHtml((await get(app, '/')).text);
+    expect(home).toMatch(/href="\/heading-title"[^>]*>\s*My Topic\s*</);
+    expect(home).toMatch(/href="\/heading-and-title"[^>]*>\s*Header Title\s*</);
+
+    // The editor's Title field is empty, so saving doesn't copy the heading
+    // into the header
+    expect((await editorFields(app, 'heading-title')).title).toBe('');
+    expect((await editorFields(app, 'heading-and-title')).title).toBe(
+      'Header Title',
+    );
+  });
+
   it('renders underlined headings, blockquotes and legacy headers as written', async () => {
     const app = buildApp();
 

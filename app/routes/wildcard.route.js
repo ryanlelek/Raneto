@@ -113,7 +113,9 @@ function routeWildcard(config) {
     if (path.extname(safeFilePath) === '.md') {
       // Meta
       const meta = content_processors.processMeta(content);
-      meta.custom_title = meta.title;
+      // The editor's Title field shows only a title from the header, so
+      // saving doesn't copy a title taken from the first heading into it
+      meta.custom_title = meta.title_from_heading ? '' : meta.title;
       if (!meta.title) {
         meta.title = content_processors.slugToTitle(safeFilePath);
       }

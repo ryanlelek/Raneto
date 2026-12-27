@@ -23,7 +23,8 @@ import yaml from 'js-yaml';
 const META_REGEX = /^\uFEFF?\/\*([\s\S]*?)\*\//;
 const META_REGEX_YAML =
   /^\uFEFF?---[ \t]*\r?\n(?:([\s\S]*?)\r?\n)??---[ \t]*(?:\r?\n|$)/;
-const META_REGEX_MARKDOWN_TITLE = /^\uFEFF?(---[\s\S]*---\n)?# ([^\n]+)/i;
+// A "# heading" line, with optional closing hashes
+const HEADING_REGEX = /^#[ \t]+(.+?)(?:[ \t]+#+)?[ \t]*$/;
 
 function cleanString(str, useUnderscore = false) {
   str = str.replaceAll('/', ' ').trim();
@@ -165,13 +166,16 @@ function processMeta(markdownContent) {
   } catch (e) {
     console.error(e);
   }
-  try {
-    if (!('Title' in ret) && META_REGEX_MARKDOWN_TITLE.test(markdownContent)) {
-      const title = markdownContent.match(META_REGEX_MARKDOWN_TITLE)[2];
-      ret.title = title;
+  // Without a title in the header, a page that starts with a "# heading"
+  // takes its title from it; title_from_heading tells the theme the page
+  // already shows that heading
+  if (!ret.title) {
+    const firstLine = stripMeta(markdownContent).split('\n', 1)[0].trimEnd();
+    const heading = firstLine.match(HEADING_REGEX);
+    if (heading) {
+      ret.title = heading[1];
+      ret.title_from_heading = true;
     }
-  } catch (e) {
-    console.error(e);
   }
   return ret;
 }
