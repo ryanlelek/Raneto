@@ -1,6 +1,7 @@
 // Broad end-to-end tests of the assembled app (app/index.js)
 // driven over HTTP with supertest
 import crypto from 'node:crypto';
+import session from 'express-session';
 import request from 'supertest';
 import initialize from '../app/index.js';
 import { createConfig, recordingLogger, THEME } from './configHelpers.js';
@@ -8,6 +9,9 @@ import { createConfig, recordingLogger, THEME } from './configHelpers.js';
 // A new random secret each run, like `openssl rand -base64 32`, so no fixed
 // secret lives in the repo and none is mistaken for a real one
 const SESSION_SECRET = crypto.randomBytes(32).toString('base64');
+const USERNAME = 'editor';
+const PASSWORD = crypto.randomBytes(24).toString('base64');
+const credentials = [{ username: USERNAME, password: PASSWORD }];
 // Fail fast instead of waiting for Jest's timeout if a request hangs
 const REQUEST_TIMEOUT_MS = 2000;
 
@@ -22,11 +26,28 @@ function buildApp(overrides = {}, { env = {}, logger } = {}) {
     logger: logger ?? recordingLogger(),
     env,
     requestLogging: false,
+    // Keeps logins in memory, so tests write no ./sessions folder
+    sessionStore: new session.MemoryStore(),
   });
 }
 
 function get(app, url) {
   return request(app).get(url).timeout(REQUEST_TIMEOUT_MS);
+}
+
+async function login(agent) {
+  const response = await agent
+    .post('/rn-login')
+    .send({ username: USERNAME, password: PASSWORD })
+    .timeout(REQUEST_TIMEOUT_MS);
+  expect(response.body.status).toBe(1);
+  return response;
+}
+
+function sessionCookie(response) {
+  return (response.headers['set-cookie'] ?? []).find((cookie) =>
+    cookie.startsWith('raneto.sid='),
+  );
 }
 
 // One Content-Security-Policy directive, such as "script-src 'self' ..."
@@ -191,6 +212,88 @@ describe('app: public site without authentication', () => {
 
     const both = buildApp({}, { env: { ADDRESS: '::1', HOST: '0.0.0.0' } });
     expect(both.get('host')).toBe('::1');
+  });
+});
+
+describe('app: login', () => {
+  it('with authentication_for_edit, anyone can read and editing needs a login', async () => {
+    const app = buildApp({
+      authentication: true,
+      authentication_for_edit: true,
+      allow_editing: true,
+      credentials,
+    });
+
+    expect((await get(app, '/example-page')).status).toBe(200);
+    expect((await get(app, '/login')).status).toBe(200);
+
+    const editPage = await get(app, '/example-page/edit');
+    expect(editPage.status).toBe(302);
+    expect(editPage.headers.location).toBe('/login');
+
+    const save = await request(app)
+      .post('/rn-edit')
+      .send({})
+      .timeout(REQUEST_TIMEOUT_MS);
+    expect(save.status).toBe(302);
+    expect(save.headers.location).toBe('/login');
+
+    const agent = request.agent(app);
+    const wrong = await agent
+      .post('/rn-login')
+      .send({ username: USERNAME, password: 'wrong' })
+      .timeout(REQUEST_TIMEOUT_MS);
+    expect(wrong.body.status).toBe(0);
+    expect(sessionCookie(wrong)).toBeUndefined();
+
+    const cookie = sessionCookie(await login(agent));
+    expect(cookie).toContain('HttpOnly');
+    expect(cookie).toContain('SameSite=Lax');
+    expect(cookie).not.toContain('Secure');
+
+    expect((await agent.get('/example-page/edit')).status).toBe(200);
+
+    const logout = await agent.get('/logout');
+    expect(logout.status).toBe(302);
+    expect(logout.headers.location).toBe('/');
+    expect((await agent.get('/example-page/edit')).status).toBe(302);
+  });
+
+  it('never sends the session cookie over plain HTTP in production', async () => {
+    const app = buildApp(
+      { authentication: true, authentication_for_edit: true, credentials },
+      { env: { NODE_ENV: 'production' } },
+    );
+    // The cookie is Secure in production, so express-session withholds it
+    // on an HTTP connection
+    const response = await login(request(app));
+    expect(sessionCookie(response)).toBeUndefined();
+  });
+
+  it('with authentication_for_edit false, reading needs a login too', async () => {
+    const app = buildApp({
+      authentication: true,
+      authentication_for_edit: false,
+      credentials,
+    });
+
+    for (const url of ['/', '/example-page', '/missing-page', '/sitemap.xml']) {
+      const response = await get(app, url);
+      expect(response.status).toBe(302);
+      expect(response.headers.location).toBe('/login');
+    }
+    const loginPage = await get(app, '/login');
+    expect(loginPage.status).toBe(200);
+    expect(loginPage.text).not.toContain('href="/example-page"');
+
+    const agent = request.agent(app);
+    await login(agent);
+    expect((await agent.get('/example-page')).status).toBe(200);
+
+    // Once logged in, error pages show the menu
+    const missing = await agent.get('/missing-page');
+    expect(missing.status).toBe(404);
+    expect(missing.text).toContain('href="/example-page"');
   });
 });
 

@@ -42,9 +42,15 @@ const COOKIE_MAX_AGE_MS = 86400000; // 24 hours
 //   logger:         where startup warnings go (console)
 //   env:            environment variables to read (process.env)
 //   requestLogging: log each request with morgan (true)
+//   sessionStore:   express-session store for logins (files under ./sessions)
 function initialize(
   config,
-  { logger = console, env = process.env, requestLogging = true } = {},
+  {
+    logger = console,
+    env = process.env,
+    requestLogging = true,
+    sessionStore,
+  } = {},
 ) {
   // Apply environment variable overrides (highest priority)
   applyEnvOverrides(config, env);
@@ -213,12 +219,14 @@ function initialize(
     const SessionFileStore = FileStore(session);
     app.use(
       session({
-        store: new SessionFileStore({
-          path: './sessions',
-          ttl: SESSION_TTL_SECONDS,
-          retries: 0,
-          reapInterval: SESSION_REAP_INTERVAL_SECONDS,
-        }),
+        store:
+          sessionStore ??
+          new SessionFileStore({
+            path: './sessions',
+            ttl: SESSION_TTL_SECONDS,
+            retries: 0,
+            reapInterval: SESSION_REAP_INTERVAL_SECONDS,
+          }),
         secret: config.session_secret,
         name: 'raneto.sid',
         resave: false,
