@@ -148,6 +148,18 @@ describe('#validateConfig()', () => {
     ).not.toThrow();
   });
 
+  // Search languages
+
+  it('accepts a config without searchExtraLanguages', () => {
+    expect(() => validateConfig({ ...validBase })).not.toThrow();
+  });
+
+  it('throws when searchExtraLanguages is not a list', () => {
+    expect(() =>
+      validateConfig({ ...validBase, searchExtraLanguages: 'ru' }),
+    ).toThrow('config.searchExtraLanguages must be a list');
+  });
+
   // Read protection
 
   it('warns that authentication_for_read alone does not protect reading', () => {

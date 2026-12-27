@@ -38,13 +38,18 @@ const languageLoaders = {
 let instance = null;
 let stemmers = null;
 
+// English is always searched; searchExtraLanguages adds to it
+function extraLanguages(config) {
+  return config.searchExtraLanguages ?? [];
+}
+
 function getLunr(config) {
   if (instance === null) {
     instance = lunr;
     lunr_stemmer(instance);
     lunr_multi(instance);
     lunr_tinyseg(instance);
-    config.searchExtraLanguages.forEach((lang) => {
+    extraLanguages(config).forEach((lang) => {
       if (languageLoaders[lang]) {
         languageLoaders[lang](instance);
       }
@@ -55,7 +60,7 @@ function getLunr(config) {
 
 function getStemmers(config) {
   if (stemmers === null) {
-    const languages = ['en'].concat(config.searchExtraLanguages);
+    const languages = ['en'].concat(extraLanguages(config));
     stemmers = getLunr(config).multiLanguage(...languages);
   }
   return stemmers;

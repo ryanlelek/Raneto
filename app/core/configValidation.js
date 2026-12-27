@@ -108,6 +108,16 @@ function validateConfig(config, logger = console) {
     );
   }
 
+  // Search languages, added to English
+  if (
+    config.searchExtraLanguages !== undefined &&
+    !Array.isArray(config.searchExtraLanguages)
+  ) {
+    errors.push(
+      'config.searchExtraLanguages must be a list of language codes, such as ["ru"]',
+    );
+  }
+
   // CSP nonce type
   if (config.csp_nonce !== undefined && typeof config.csp_nonce !== 'boolean') {
     errors.push('config.csp_nonce must be a boolean');

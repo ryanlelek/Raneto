@@ -12,6 +12,7 @@
 - **[Security]** Search results show page text that looks like HTML, such as `&lt;a href=…&gt;`, as text instead of turning it into tags
 - **[Fix]** Google Analytics (`config.google_analytics_id`) loads without CSP nonces, on the login page too
 - **[Fix]** The CSP allows the hosts Google Analytics 4 sends to, regional ones included (`*.google-analytics.com`, `*.analytics.google.com`, `*.googletagmanager.com`)
+- **[Fix]** Search works when config.searchExtraLanguages is not set (#307)
 - **[Add]** Login tests, and an initialize() sessionStore option so tests keep sessions in memory
 - **[Security]** Warn when authentication_for_read is set without authentication
 - **[Fix]** Error pages show the menu, except to readers who must log in first (#137)
