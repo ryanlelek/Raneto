@@ -7,6 +7,7 @@ import path from 'node:path';
 import request from 'supertest';
 import initialize from '../app/index.js';
 import { createConfig, recordingLogger, THEME } from './configHelpers.js';
+import { closeServers, serve } from './serve.js';
 
 // A new random secret each run, like `openssl rand -base64 32`
 const SESSION_SECRET = crypto.randomBytes(32).toString('base64');
@@ -68,9 +69,13 @@ function buildApp(overrides = {}) {
   });
 }
 
-function get(app, url) {
-  return request(app).get(url).timeout(REQUEST_TIMEOUT_MS);
+async function get(app, url) {
+  return request(await serve(app))
+    .get(url)
+    .timeout(REQUEST_TIMEOUT_MS);
 }
+
+afterEach(closeServers);
 
 // Undo the HTML escaping Mustache applies, as a browser would when it shows
 // the text
@@ -357,7 +362,7 @@ describe('site features: editor', () => {
     expect(folders).not.toContain(undefined);
 
     // The server puts the page in that folder
-    const created = await request(app)
+    const created = await request(await serve(app))
       .post('/rn-add-page')
       .type('form')
       .send({ name: 'added-page', category: 'guide/advanced' })
@@ -392,7 +397,7 @@ describe('site features: editor', () => {
           ['/sub/', '/sub/index/edit', 'Sub index.'],
           ['/sub/page', '/sub/page/edit', 'A page.'],
         ]) {
-          const page = await request(app)
+          const page = await request(await serve(app))
             .get(base + url)
             .set('Host', 'attacker.example')
             .timeout(REQUEST_TIMEOUT_MS);
@@ -441,7 +446,9 @@ describe('site features: editor', () => {
 
       // Deleting a page never hides a whole folder
       const refused = await request(
-        buildApp({ allow_editing: true, content_dir: dir + path.sep }),
+        await serve(
+          buildApp({ allow_editing: true, content_dir: dir + path.sep }),
+        ),
       )
         .post('/rn-delete')
         .type('form')
@@ -479,7 +486,7 @@ describe('site features: editor', () => {
     expect(await editorText(app, 'backticks')).toBe('Run `npm test` as typed.');
 
     const typed = 'Run `npm test`, keep &amp; and <b>bold</b> as typed.';
-    const saved = await request(app)
+    const saved = await request(await serve(app))
       .post('/rn-edit')
       .type('form')
       .send({ file: 'backticks', content: typed, meta_title: 'Backticks' })

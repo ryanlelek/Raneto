@@ -5,6 +5,7 @@ import session from 'express-session';
 import request from 'supertest';
 import initialize from '../app/index.js';
 import { createConfig, recordingLogger, THEME } from './configHelpers.js';
+import { closeServers, serve } from './serve.js';
 
 // A new random secret each run, like `openssl rand -base64 32`, so no fixed
 // secret lives in the repo and none is mistaken for a real one
@@ -31,9 +32,13 @@ function buildApp(overrides = {}, { env = {}, logger } = {}) {
   });
 }
 
-function get(app, url) {
-  return request(app).get(url).timeout(REQUEST_TIMEOUT_MS);
+async function get(app, url) {
+  return request(await serve(app))
+    .get(url)
+    .timeout(REQUEST_TIMEOUT_MS);
 }
+
+afterEach(closeServers);
 
 async function login(agent) {
   const response = await agent
@@ -123,8 +128,20 @@ describe('app: public site without authentication', () => {
 
     // Auth and editor routes are not mounted, and no session is started
     expect((await get(app, '/login')).status).toBe(404);
-    expect((await request(app).post('/rn-login').send({})).status).toBe(404);
-    expect((await request(app).post('/rn-edit').send({})).status).toBe(404);
+    expect(
+      (
+        await request(await serve(app))
+          .post('/rn-login')
+          .send({})
+      ).status,
+    ).toBe(404);
+    expect(
+      (
+        await request(await serve(app))
+          .post('/rn-edit')
+          .send({})
+      ).status,
+    ).toBe(404);
     expect(home.headers['set-cookie']).toBeUndefined();
   });
 
@@ -231,14 +248,14 @@ describe('app: login', () => {
     expect(editPage.status).toBe(302);
     expect(editPage.headers.location).toBe('/login');
 
-    const save = await request(app)
+    const save = await request(await serve(app))
       .post('/rn-edit')
       .send({})
       .timeout(REQUEST_TIMEOUT_MS);
     expect(save.status).toBe(302);
     expect(save.headers.location).toBe('/login');
 
-    const agent = request.agent(app);
+    const agent = request.agent(await serve(app));
     const wrong = await agent
       .post('/rn-login')
       .send({ username: USERNAME, password: 'wrong' })
@@ -266,7 +283,7 @@ describe('app: login', () => {
     );
     // The cookie is Secure in production, so express-session withholds it
     // on an HTTP connection
-    const response = await login(request(app));
+    const response = await login(request(await serve(app)));
     expect(sessionCookie(response)).toBeUndefined();
   });
 
@@ -286,7 +303,7 @@ describe('app: login', () => {
     expect(loginPage.status).toBe(200);
     expect(loginPage.text).not.toContain('href="/example-page"');
 
-    const agent = request.agent(app);
+    const agent = request.agent(await serve(app));
     await login(agent);
     expect((await agent.get('/example-page')).status).toBe(200);
 
