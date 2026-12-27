@@ -137,6 +137,17 @@ function validateConfig(config, logger = console) {
     );
   }
 
+  // Security: authentication_for_read only takes effect with authentication
+  if (
+    config.authentication_for_read === true &&
+    config.authentication !== true &&
+    config.googleoauth !== true
+  ) {
+    warnings.push(
+      'config.authentication_for_read is true but config.authentication is not — anyone can read pages without logging in; set config.authentication to true',
+    );
+  }
+
   // Credentials when authentication is enabled
   if (config.authentication === true && config.googleoauth !== true) {
     if (!Array.isArray(config.credentials) || config.credentials.length === 0) {

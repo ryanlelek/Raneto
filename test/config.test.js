@@ -148,6 +148,45 @@ describe('#validateConfig()', () => {
     ).not.toThrow();
   });
 
+  // Read protection
+
+  it('warns that authentication_for_read alone does not protect reading', () => {
+    const logger = recordingLogger();
+    validateConfig({ ...validBase, authentication_for_read: true }, logger);
+    expect(logger.warnings).toHaveLength(1);
+    expect(logger.warnings[0]).toContain(
+      'config.authentication_for_read is true but config.authentication is not',
+    );
+  });
+
+  it.each([
+    [
+      'authentication',
+      {
+        authentication: true,
+        credentials: [{ username: 'admin', password: 'StrongPassword123!' }],
+      },
+    ],
+    [
+      'Google OAuth',
+      {
+        googleoauth: true,
+        oauth2: {
+          client_id: 'id',
+          client_secret: 'secret',
+          callback: 'http://localhost/callback',
+        },
+      },
+    ],
+  ])('does not warn about authentication_for_read with %s', (_name, auth) => {
+    const logger = recordingLogger();
+    validateConfig(
+      { ...validBase, authentication_for_read: true, ...auth },
+      logger,
+    );
+    expect(logger.warnings).toEqual([]);
+  });
+
   // OAuth2
 
   it('throws when googleoauth enabled without oauth2 config', () => {
