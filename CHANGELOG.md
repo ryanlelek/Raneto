@@ -12,6 +12,7 @@
 - **[Security]** Search results show page text that looks like HTML, such as `&lt;a href=…&gt;`, as text instead of turning it into tags
 - **[Fix]** Google Analytics (`config.google_analytics_id`) loads without CSP nonces, on the login page too
 - **[Fix]** The CSP allows the hosts Google Analytics 4 sends to, regional ones included (`*.google-analytics.com`, `*.analytics.google.com`, `*.googletagmanager.com`)
+- **[Deps]** Upgrading glob from v13.0.7 to v15.0.17
 - **[Fix]** Saving a page with no header fields no longer adds an empty header
 - **[Add]** Browser tests for the editor: escaping, long pages (#393), header fields and heading titles
 - **[Fix]** The editor's save messages follow the site language
