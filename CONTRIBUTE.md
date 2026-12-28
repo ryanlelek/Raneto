@@ -19,3 +19,8 @@ If you contribute code to this project, you are implicitly allowing your code to
 ## Reasons for PR Rejection
 
 1. Tests are failing according to CI Pipeline on supported Node.js versions
+
+## Running Tests
+
+1. `npm test`: unit tests, end-to-end tests over HTTP, lint and formatting
+1. `npm run e2e`: browser tests with Playwright. Install the browser once with `npx playwright install chromium`

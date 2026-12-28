@@ -40,7 +40,8 @@
     "lint": "eslint .",
     "lint:fix": "eslint --fix .",
     "prettier": "prettier --check .",
-    "prettier:fix": "prettier --write ."
+    "prettier:fix": "prettier --write .",
+    "e2e": "playwright test"
   },
   "engines": {
     "node": ">=26.15.1",
@@ -52,7 +53,8 @@
   },
   "jest": {
     "testPathIgnorePatterns": [
-      "/node_modules/"
+      "/node_modules/",
+      "/e2e/"
     ],
     "collectCoverageFrom": [
       "app/**/*.{js,mjs}"
@@ -88,7 +90,9 @@
     "validator": "13.15.26"
   },
   "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
     "@eslint/js": "9.39.4",
+    "@playwright/test": "1.66.1",
     "cross-env": "10.1.0",
     "eslint": "9.39.4",
     "eslint-config-prettier": "10.1.8",

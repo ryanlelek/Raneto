@@ -36,3 +36,7 @@ themes/default/public/lib/
 .idea
 
 .env
+
+# Playwright (npm run e2e)
+test-results/
+playwright-report/

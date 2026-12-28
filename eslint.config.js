@@ -40,4 +40,13 @@ export default [
       'no-var': 1,
     },
   },
+  {
+    // Playwright tests: callbacks passed to page.evaluate() run in the browser
+    files: ['e2e/**/*.js'],
+    languageOptions: {
+      globals: {
+        ...globals.browser,
+      },
+    },
+  },
 ];
