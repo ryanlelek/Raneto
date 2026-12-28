@@ -1,5 +1,6 @@
 import { jest } from '@jest/globals';
 import path from 'node:path';
+import { CORE_SCHEMA, YAMLException } from 'js-yaml';
 import content_processors from '../app/functions/contentProcessors.js';
 import createMetaInfo from '../app/functions/createMetaInfo.js';
 import page_handler from '../app/core/page.js';
@@ -258,6 +259,42 @@ describe('page header boundaries', () => {
   ])('$name', ({ file, meta, content }) => {
     expect(content_processors.processMeta(file)).toEqual(meta);
     expect(content_processors.stripMeta(file)).toEqual(content);
+  });
+});
+
+describe('#loadYaml()', () => {
+  it.each(['', '  \n', '# only a comment\n'])(
+    'gives undefined for text with no YAML document: %j',
+    (text) => {
+      expect(content_processors.loadYaml(text)).toBeUndefined();
+    },
+  );
+
+  it('reads unquoted dates as Dates, unless given another schema', () => {
+    const date = new Date('2016-09-14T00:00:00Z');
+    expect(content_processors.loadYaml('Modified: 2016-09-14')).toEqual({
+      Modified: date,
+    });
+    expect(
+      content_processors.loadYaml('Modified: 2016-09-14', CORE_SCHEMA),
+    ).toEqual({ Modified: '2016-09-14' });
+  });
+
+  it('refuses more than one document', () => {
+    expect(() => content_processors.loadYaml('a: 1\n...\nb: 2\n')).toThrow(
+      YAMLException,
+    );
+  });
+});
+
+describe('headers with no fields', () => {
+  it.each([
+    ['empty', '---\n---\nBody\n'],
+    ['only a comment', '---\n# notes for editors\n---\nBody\n'],
+  ])('a header that is %s reads as no fields', (_name, file) => {
+    expect(content_processors.processMeta(file)).toEqual({});
+    expect(content_processors.readHeaderFields(file)).toEqual({});
+    expect(content_processors.stripMeta(file)).toBe('Body');
   });
 });
 

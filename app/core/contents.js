@@ -2,7 +2,6 @@ import path from 'node:path';
 import fs from 'fs-extra';
 import { glob } from 'glob';
 import _ from 'lodash';
-import yaml from 'js-yaml';
 import utils from './utils.js';
 import content_processors from '../functions/contentProcessors.js';
 
@@ -136,7 +135,9 @@ async function processDirectory(
   let dirMetadata = {};
   try {
     const metaFile = await fs.readFile(path.join(dirPath, 'meta'), 'utf8');
-    dirMetadata = content_processors.cleanObjectStrings(yaml.load(metaFile));
+    dirMetadata = content_processors.cleanObjectStrings(
+      content_processors.loadYaml(metaFile),
+    );
   } catch (e) {
     if (config.debug) {
       console.log('No meta file for', dirPath, e.message);

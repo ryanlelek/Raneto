@@ -5,7 +5,13 @@ import snakeCase from 'lodash/snakeCase.js';
 import kebabCase from 'lodash/kebabCase.js';
 import startCase from 'lodash/startCase.js';
 import trim from 'lodash/trim.js';
-import yaml from 'js-yaml';
+import {
+  CORE_SCHEMA,
+  load,
+  loadAll,
+  timestampTag,
+  YAMLException,
+} from 'js-yaml';
 
 // Regex for page meta (considers Byte Order Mark \uFEFF in case there's one)
 // Look for the the following header formats at the beginning of the file:
@@ -23,6 +29,9 @@ import yaml from 'js-yaml';
 const META_REGEX = /^\uFEFF?\/\*([\s\S]*?)\*\//;
 const META_REGEX_YAML =
   /^\uFEFF?---[ \t]*\r?\n(?:([\s\S]*?)\r?\n)??---[ \t]*(?:\r?\n|$)/;
+// How page headers and folder meta files are read: YAML 1.2 core, with
+// unquoted dates as Dates, as js-yaml 4 read them by default
+const HEADER_SCHEMA = CORE_SCHEMA.withTags(timestampTag);
 // A "# heading" line, with optional closing hashes
 const HEADING_REGEX = /^#[ \t]+(.+?)(?:[ \t]+#+)?[ \t]*$/;
 
@@ -98,6 +107,18 @@ function parseLegacyFields(metaString) {
   return fields;
 }
 
+// The YAML document in the text, or undefined when it has none (empty, or
+// only comments), which js-yaml's load() refuses
+function loadYaml(text, schema = HEADER_SCHEMA) {
+  const documents = loadAll(text, { schema });
+  if (documents.length > 1) {
+    throw new YAMLException(
+      'expected a single document in the stream, but found more',
+    );
+  }
+  return documents[0];
+}
+
 // Parse "Key: value" lines of a legacy /* */ meta block
 function parseLegacyMeta(metaString) {
   const meta = {};
@@ -111,7 +132,7 @@ function parseLegacyMeta(metaString) {
 function legacyValue(value) {
   let parsed;
   try {
-    parsed = yaml.load(value, { schema: yaml.CORE_SCHEMA });
+    parsed = load(value, { schema: CORE_SCHEMA });
   } catch {
     return value;
   }
@@ -137,7 +158,7 @@ function readHeaderFields(markdownContent) {
     return {};
   }
   // CORE_SCHEMA keeps dates as written instead of turning them into Dates
-  const fields = yaml.load(header[1] ?? '', { schema: yaml.CORE_SCHEMA });
+  const fields = loadYaml(header[1] ?? '', CORE_SCHEMA);
   if (fields === null || fields === undefined) {
     return {};
   }
@@ -166,7 +187,7 @@ function processMeta(markdownContent) {
       // metaArr = markdownContent.match(META_REGEX_YAML);
       // if (metaArr !== null && metaArr[1] !== null) {
       metaString = (markdownContent.match(META_REGEX_YAML)[1] ?? '').trim();
-      const yamlObject = yaml.load(metaString);
+      const yamlObject = loadYaml(metaString);
       ret = cleanObjectStrings(yamlObject);
       // }
     }
@@ -240,6 +261,7 @@ export default {
   contentVariables,
   extractDocument,
   hasHeader,
+  loadYaml,
   slugToTitle,
   stripMeta,
   processMeta,

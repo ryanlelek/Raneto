@@ -1,5 +1,5 @@
 // Modules
-import yaml from 'js-yaml';
+import { CORE_SCHEMA, dump } from 'js-yaml';
 import content_processors from './contentProcessors.js';
 
 // The header fields the editor shows, as processMeta names them, and the
@@ -48,7 +48,7 @@ function createMetaInfo(
   if (Object.keys(yamlDocument).length === 0) {
     return '';
   }
-  return `---\n${yaml.dump(yamlDocument, { schema: yaml.CORE_SCHEMA })}---\n`;
+  return `---\n${dump(yamlDocument, { schema: CORE_SCHEMA })}---\n`;
 }
 
 // Exports
