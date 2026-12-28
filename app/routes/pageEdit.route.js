@@ -8,6 +8,8 @@ import createMetaInfo from '../functions/createMetaInfo.js';
 import content_processors from '../functions/contentProcessors.js';
 import normalizeLineEndings from '../functions/normalizeLineEndings.js';
 
+const EMPTY_HEADER = '---\n---\n';
+
 function routePageEdit(config) {
   return async function (req, res) {
     const parsed = parseFileParam(req.body.file);
@@ -53,13 +55,18 @@ function routePageEdit(config) {
     }
 
     // Create content with metadata header and sanitized body
-    const meta = createMetaInfo(
+    const body = normalizeLineEndings(req.body.content);
+    let meta = createMetaInfo(
       req.body.meta_title,
       req.body.meta_description,
       req.body.meta_sort,
       otherFields,
     );
-    let sanitizedContent = meta + normalizeLineEndings(req.body.content);
+    // With no fields, no header, unless the body would then be read as one
+    if (meta === '' && content_processors.hasHeader(body)) {
+      meta = EMPTY_HEADER;
+    }
+    let sanitizedContent = meta + body;
     if (!sanitizedContent.endsWith('\n')) {
       sanitizedContent += '\n';
     }

@@ -158,13 +158,13 @@ test('saving keeps every header field, not only Title, Description and Sort (#32
   expect(saved).toContain('Body.');
 });
 
-test('a title from the first heading stays out of the Title field and the saved header (#208)', async ({
+test('a title from the first heading stays out of the Title field, and no header is added (#208)', async ({
   page,
 }) => {
   await page.goto(`${site.url}/heading-title/edit`);
   await expect(page.locator('#entry-metainfo-title')).toHaveValue('');
   await save(page);
-  const saved = await readPage('heading-title.md');
-  expect(saved).not.toMatch(/^Title:/m);
-  expect(saved).toMatch(/\n# My Topic\n\nAbout my topic\.\n$/);
+  expect(await readPage('heading-title.md')).toBe(
+    '# My Topic\n\nAbout my topic.\n',
+  );
 });

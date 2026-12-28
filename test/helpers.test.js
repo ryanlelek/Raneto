@@ -29,14 +29,14 @@ describe('#createMetaInfo()', () => {
     expect(result).toContain('Sort: 3');
   });
 
-  it('returns empty YAML frontmatter when no fields provided', () => {
+  it('returns no header when no fields provided', () => {
     const result = createMetaInfo('', '', '');
-    expect(result).toBe('---\n---\n');
+    expect(result).toBe('');
   });
 
-  it('returns empty YAML frontmatter when all fields are falsy', () => {
+  it('returns no header when all fields are falsy', () => {
     const result = createMetaInfo(null, undefined, '');
-    expect(result).toBe('---\n---\n');
+    expect(result).toBe('');
   });
 
   it('parses sort as integer', () => {

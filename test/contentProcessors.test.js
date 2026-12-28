@@ -238,8 +238,8 @@ describe('page header boundaries', () => {
       content: 'Body',
     },
     {
-      name: 'empty header from the editor, horizontal rule later',
-      file: `${createMetaInfo('', '', '')}Intro\n\n---\n\nPart two\n`,
+      name: 'empty header, horizontal rule later',
+      file: '---\n---\nIntro\n\n---\n\nPart two\n',
       meta: {},
       content: 'Intro\n\n---\n\nPart two',
     },

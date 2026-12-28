@@ -62,6 +62,13 @@ function slugToTitle(slug) {
   return startCase(path.basename(slug).replaceAll(/[-_]/g, ' '));
 }
 
+// Whether the text starts with a page header, YAML or /* */
+function hasHeader(markdownContent) {
+  return (
+    META_REGEX.test(markdownContent) || META_REGEX_YAML.test(markdownContent)
+  );
+}
+
 // Strip meta from Markdown content
 function stripMeta(markdownContent) {
   if (META_REGEX.test(markdownContent)) {
@@ -232,6 +239,7 @@ export default {
   cleanObjectStrings,
   contentVariables,
   extractDocument,
+  hasHeader,
   slugToTitle,
   stripMeta,
   processMeta,

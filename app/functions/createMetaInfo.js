@@ -13,7 +13,7 @@ const EDITOR_FIELDS = {
 // The page header the editor saves: the editor's Title, Description and Sort,
 // in place of the same fields in otherFields (the page's header as it was),
 // and every other field of otherFields unchanged. An empty editor field
-// removes it. Returns an empty header when no field is left.
+// removes it. Returns '' when no field is left.
 function createMetaInfo(
   metaTitle,
   metaDescription,
@@ -46,7 +46,7 @@ function createMetaInfo(
   }
 
   if (Object.keys(yamlDocument).length === 0) {
-    return '---\n---\n';
+    return '';
   }
   return `---\n${yaml.dump(yamlDocument, { schema: yaml.CORE_SCHEMA })}---\n`;
 }

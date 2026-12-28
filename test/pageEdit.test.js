@@ -259,6 +259,34 @@ describe('page edit route', () => {
     expect(saved.endsWith('\n')).toBe(true);
   });
 
+  it('writes no header for a page without fields, unless its text would be read as one', async () => {
+    const handler = route_page_edit(config);
+    const pages = {
+      'no-header': ['Text.\n\nMore text.', 'Text.\n\nMore text.\n'],
+      'starts-with-rule': [
+        '---\nTitle: Not a header\n---\nText.',
+        '---\n---\n---\nTitle: Not a header\n---\nText.\n',
+      ],
+      'starts-with-comment': [
+        '/* not a header */ Text.',
+        '---\n---\n/* not a header */ Text.\n',
+      ],
+    };
+    for (const [name, [content, expected]] of Object.entries(pages)) {
+      const filePath = path.join(tmpDir, `${name}.md`);
+      await fs.writeFile(filePath, '');
+      const res = createRes();
+      await handler(createReq(name, content), res);
+      expect(res._json.status).toBe(0);
+
+      const saved = await fs.readFile(filePath, 'utf8');
+      expect(saved).toBe(expected);
+      // Read back as the page that was saved
+      expect(content_processors.processMeta(saved)).toEqual({});
+      expect(content_processors.stripMeta(saved)).toBe(content);
+    }
+  });
+
   it('does not double-escape on repeated save cycles', async () => {
     const filePath = path.join(tmpDir, 'double-escape.md');
     await fs.writeFile(filePath, '');
