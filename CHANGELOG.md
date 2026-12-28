@@ -12,6 +12,7 @@
 - **[Security]** Search results show page text that looks like HTML, such as `&lt;a href=…&gt;`, as text instead of turning it into tags
 - **[Fix]** Google Analytics (`config.google_analytics_id`) loads without CSP nonces, on the login page too
 - **[Fix]** The CSP allows the hosts Google Analytics 4 sends to, regional ones included (`*.google-analytics.com`, `*.analytics.google.com`, `*.googletagmanager.com`)
+- **[Fix]** The editor's save messages follow the site language
 - **[Add]** Browser tests with Playwright (npm run e2e), starting with login
 - **[Fix]** Login returns to the page that asked for it, and success no longer shows a warning
 - **[Fix]** The editor preview shows images, links and percent-vars as the saved page does, with the same line breaks (#289, #376)
