@@ -1,4 +1,5 @@
 import { timingSafeEqual } from 'node:crypto';
+import { afterLoginUrl } from '../functions/loginRedirect.js';
 
 function safeEqual(a, b) {
   if (typeof a !== 'string' || typeof b !== 'string') {
@@ -26,6 +27,7 @@ function routeLogin(config) {
       res.json({
         status: 1,
         message: config.lang.api.loginSuccessful,
+        redirect: afterLoginUrl(config, req.body.next),
       });
       return;
     }

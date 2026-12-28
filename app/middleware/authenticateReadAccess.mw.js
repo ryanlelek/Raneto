@@ -1,3 +1,5 @@
+import { loginUrl } from '../functions/loginRedirect.js';
+
 function authenticateReadAccess(config) {
   if (
     config.authentication === true &&
@@ -12,7 +14,7 @@ function authenticateReadAccess(config) {
         ) {
           return next();
         }
-        return res.redirect(302, `${config.base_url}/login`);
+        return res.redirect(302, loginUrl(config, req));
       }
       return next();
     };

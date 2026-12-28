@@ -246,7 +246,9 @@ describe('app: login', () => {
 
     const editPage = await get(app, '/example-page/edit');
     expect(editPage.status).toBe(302);
-    expect(editPage.headers.location).toBe('/login');
+    expect(editPage.headers.location).toBe(
+      '/login?next=%2Fexample-page%2Fedit',
+    );
 
     const save = await request(await serve(app))
       .post('/rn-edit')
@@ -294,10 +296,16 @@ describe('app: login', () => {
       credentials,
     });
 
-    for (const url of ['/', '/example-page', '/missing-page', '/sitemap.xml']) {
+    const redirects = {
+      '/': '/login',
+      '/example-page': '/login?next=%2Fexample-page',
+      '/missing-page': '/login?next=%2Fmissing-page',
+      '/sitemap.xml': '/login?next=%2Fsitemap.xml',
+    };
+    for (const [url, location] of Object.entries(redirects)) {
       const response = await get(app, url);
       expect(response.status).toBe(302);
-      expect(response.headers.location).toBe('/login');
+      expect(response.headers.location).toBe(location);
     }
     const loginPage = await get(app, '/login');
     expect(loginPage.status).toBe(200);
@@ -311,6 +319,57 @@ describe('app: login', () => {
     const missing = await agent.get('/missing-page');
     expect(missing.status).toBe(404);
     expect(missing.text).toContain('href="/example-page"');
+  });
+
+  it('after logging in, goes back to the page that asked for the login', async () => {
+    const app = buildApp({
+      base_url: '/kb',
+      authentication: true,
+      authentication_for_edit: true,
+      allow_editing: true,
+      credentials,
+    });
+    const editPage = await get(app, '/kb/example-page/edit');
+    expect(editPage.headers.location).toBe(
+      '/kb/login?next=%2Fexample-page%2Fedit',
+    );
+
+    // The login form sends the page back with the credentials
+    const loginPage = await get(app, editPage.headers.location);
+    expect(loginPage.text).toContain(
+      'name="next" value="&#x2F;example-page&#x2F;edit"',
+    );
+    const elsewhere = await get(app, '/kb/login?next=%2F%2Fevil.example');
+    expect(elsewhere.status).toBe(200);
+    expect(elsewhere.text).not.toContain('name="next"');
+
+    const agent = request.agent(await serve(app));
+    const wrong = await agent
+      .post('/kb/rn-login')
+      .send({ username: USERNAME, password: 'wrong', next: '/example-page' })
+      .timeout(REQUEST_TIMEOUT_MS);
+    expect(wrong.body).not.toHaveProperty('redirect');
+
+    for (const next of [undefined, '//evil.example', 'https://evil.example']) {
+      const response = await agent
+        .post('/kb/rn-login')
+        .send({ username: USERNAME, password: PASSWORD, next })
+        .timeout(REQUEST_TIMEOUT_MS);
+      expect(response.body.redirect).toBe('/kb/');
+    }
+    const back = await agent
+      .post('/kb/rn-login')
+      .send({
+        username: USERNAME,
+        password: PASSWORD,
+        next: '/example-page/edit',
+      })
+      .timeout(REQUEST_TIMEOUT_MS);
+    expect(back.body).toMatchObject({
+      status: 1,
+      redirect: '/kb/example-page/edit',
+    });
+    expect((await agent.get(back.body.redirect)).status).toBe(200);
   });
 });
 

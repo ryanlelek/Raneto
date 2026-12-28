@@ -5,6 +5,7 @@ import { marked } from 'marked';
 import toc from '@fixhq/markdown-toc';
 import sanitizeHtmlOutput from '../functions/sanitizeHtmlOutput.js';
 import getAuthContext from '../functions/getAuthContext.js';
+import { loginUrl } from '../functions/loginRedirect.js';
 import { resolveFilepath } from '../functions/getFilepath.js';
 import menuPages from '../functions/menuPages.js';
 import content_processors from '../functions/contentProcessors.js';
@@ -133,7 +134,7 @@ function routeWildcard(config) {
           (config.authentication || config.authentication_for_edit) &&
           !req.session.loggedIn
         ) {
-          res.redirect(302, `${config.base_url}/login`);
+          res.redirect(302, loginUrl(config, req));
           return;
         }
         render = 'edit';

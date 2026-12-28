@@ -2,6 +2,7 @@ import { jest } from '@jest/globals';
 import route_login from '../app/routes/login.route.js';
 
 const config = {
+  base_url: '',
   credentials: [
     { username: 'admin', password: 'correctpassword' },
     { username: 'editor', password: 'editorpass123' },
@@ -42,6 +43,7 @@ describe('login route', () => {
     expect(res.json).toHaveBeenCalledWith({
       status: 1,
       message: 'Login Successful',
+      redirect: '/',
     });
     expect(req.session.loggedIn).toBe(true);
     expect(req.session.username).toBe('admin');
@@ -57,6 +59,7 @@ describe('login route', () => {
     expect(res.json).toHaveBeenCalledWith({
       status: 1,
       message: 'Login Successful',
+      redirect: '/',
     });
     expect(req.session.username).toBe('editor');
   });
