@@ -12,6 +12,7 @@
 - **[Security]** Search results show page text that looks like HTML, such as `&lt;a href=…&gt;`, as text instead of turning it into tags
 - **[Fix]** Google Analytics (`config.google_analytics_id`) loads without CSP nonces, on the login page too
 - **[Fix]** The CSP allows the hosts Google Analytics 4 sends to, regional ones included (`*.google-analytics.com`, `*.analytics.google.com`, `*.googletagmanager.com`)
+- **[Fix]** No deprecation warning from express-rate-limit at startup
 - **[Add]** Browser tests for reading: images, code highlighting, table of contents and search
 - **[Fix]** Pages no longer slow down with each view and then fail (stack overflow) on a long-running server
 - **[Deps]** Upgrading sitemap from v9.0.1 to v10.0.0
