@@ -1,7 +1,7 @@
 // Modules
 import path from 'node:path';
 import fs from 'fs-extra';
-import { marked } from 'marked';
+import { Marked } from 'marked';
 import toc from '@fixhq/markdown-toc';
 import sanitizeHtmlOutput from '../functions/sanitizeHtmlOutput.js';
 import getAuthContext from '../functions/getAuthContext.js';
@@ -11,6 +11,10 @@ import menuPages from '../functions/menuPages.js';
 import content_processors from '../functions/contentProcessors.js';
 import utils from '../core/utils.js';
 import { gfmHeadingId } from 'marked-gfm-heading-id';
+
+// Pages' own Markdown renderer, with heading ids, set up once: marked.use()
+// on the shared instance adds another copy of the extension every call
+const pageMarkdown = new Marked(gfmHeadingId());
 
 function routeWildcard(config) {
   return async function (req, res, next) {
@@ -153,8 +157,7 @@ function routeWildcard(config) {
           }
         }
 
-        marked.use(gfmHeadingId());
-        content = sanitizeHtmlOutput(marked(content));
+        content = sanitizeHtmlOutput(pageMarkdown.parse(content));
       }
 
       const authContext = getAuthContext(config, req.session);
