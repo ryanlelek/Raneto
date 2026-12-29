@@ -171,25 +171,17 @@ function readHeaderFields(markdownContent) {
 // Get metadata from Markdown content
 function processMeta(markdownContent) {
   let ret = {};
-  let metaString = '';
-  let metaArr = {};
 
-  if (META_REGEX.test(markdownContent)) {
-    metaArr = markdownContent.match(META_REGEX);
-    if (metaArr !== null && metaArr[1] !== null) {
-      metaString = metaArr[1].trim();
-      ret = metaString ? parseLegacyMeta(metaString) : {};
-    }
+  const legacyHeader = markdownContent.match(META_REGEX);
+  if (legacyHeader !== null) {
+    const metaString = legacyHeader[1].trim();
+    ret = metaString ? parseLegacyMeta(metaString) : {};
   }
 
   try {
-    if (META_REGEX_YAML.test(markdownContent)) {
-      // metaArr = markdownContent.match(META_REGEX_YAML);
-      // if (metaArr !== null && metaArr[1] !== null) {
-      metaString = (markdownContent.match(META_REGEX_YAML)[1] ?? '').trim();
-      const yamlObject = loadYaml(metaString);
-      ret = cleanObjectStrings(yamlObject);
-      // }
+    const yamlHeader = markdownContent.match(META_REGEX_YAML);
+    if (yamlHeader !== null) {
+      ret = cleanObjectStrings(loadYaml((yamlHeader[1] ?? '').trim()));
     }
   } catch (e) {
     console.error(e);

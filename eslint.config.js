@@ -1,11 +1,18 @@
 import js from '@eslint/js';
+import { importX } from 'eslint-plugin-import-x';
+import jest from 'eslint-plugin-jest';
+import n from 'eslint-plugin-n';
 import promise from 'eslint-plugin-promise';
 import unusedImports from 'eslint-plugin-unused-imports';
-import jest from 'eslint-plugin-jest';
 import globals from 'globals';
+
+// Files that only run in development, so may import devDependencies
+const DEV_FILES = ['test/**/*.js', 'e2e/**/*.js', '*.config.js'];
 
 export default [
   js.configs.recommended,
+  importX.flatConfigs.recommended,
+  n.configs['flat/recommended-module'],
   {
     files: ['**/*.js'],
     languageOptions: {
@@ -25,19 +32,22 @@ export default [
       camelcase: 0,
       curly: 2,
       eqeqeq: 2,
-      'func-call-spacing': 0,
       'guard-for-in': 2,
-      'key-spacing': 0,
       'max-depth': ['error', { max: 4 }],
       'no-irregular-whitespace': 2,
-      'no-multi-spaces': 0,
-      'padded-blocks': 0,
-      semi: 0,
-      'no-path-concat': 1,
       'no-undef': 2,
       'unused-imports/no-unused-imports': 'error',
       'no-unused-vars': ['error', { argsIgnorePattern: '^_' }],
       'no-var': 1,
+      'import-x/no-cycle': 'error',
+      'n/no-path-concat': 'error',
+      'n/prefer-node-protocol': 'error',
+    },
+  },
+  {
+    files: DEV_FILES,
+    rules: {
+      'n/no-unpublished-import': 'off',
     },
   },
   {
