@@ -2,9 +2,12 @@
 import { Readable } from 'node:stream';
 import path from 'node:path';
 import fs from 'fs-extra';
+import moment from 'moment';
 import { SitemapStream, streamToPromise } from 'sitemap';
 import content_processors from '../functions/contentProcessors.js';
 import utils from '../core/utils.js';
+
+const LASTMOD_FORMAT = 'YYYY-MM-DD';
 
 function routeSitemap(config) {
   return async function (req, res, next) {
@@ -25,17 +28,20 @@ function routeSitemap(config) {
         const conf = {
           content_dir: config.content_dir,
           theme_dir: config.theme_dir,
-          datetime_format: 'YYYY-MM-DD',
+          datetime_format: LASTMOD_FORMAT,
         };
+        const lastmod = await utils.getLastModified(
+          conf,
+          content_processors.processMeta(content),
+          files[i],
+        );
         links.push({
           url: (config.prefix_url || '') + urls[i],
           changefreq: 'weekly',
           priority: 0.8,
-          lastmod: await utils.getLastModified(
-            conf,
-            content_processors.processMeta(content),
-            files[i],
-          ),
+          // A Modified header that isn't a date leaves the page undated,
+          // rather than failing the whole sitemap
+          ...(moment(lastmod, LASTMOD_FORMAT, true).isValid() && { lastmod }),
         });
       }
 
