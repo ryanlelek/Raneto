@@ -26,8 +26,9 @@ const FILES = {
   'entities.md': '---\nTitle: Entities\n---\nKeep &amp; as typed.\n',
   'markup.md':
     '---\nTitle: Say "hi" &amp; <b>wave</b>\nDescription: A "quoted" <i>summary</i>\n---\nEnd early </textarea><b>injected</b> &lt;b&gt;\n',
+  // The href is a path: GFM makes a full URL in text a link of its own
   'shows-html.md':
-    '---\nTitle: Shows HTML\n---\nShow &lt;a href="https://example.com"&gt;link&lt;/a&gt; and `<b>` as text. Fish &amp; chips. Searchword here.\n',
+    '---\nTitle: Shows HTML\n---\nShow &lt;a href="/elsewhere"&gt;link&lt;/a&gt; and `<b>` as text. Fish &amp; chips. Searchword here.\n',
   'heading-title.md': '# My Topic\n\nAbout my topic.\n',
   'heading-and-title.md':
     '---\nTitle: Header Title\n---\n# Different Heading\n\nText.\n',
@@ -333,7 +334,7 @@ describe('site features: navigation and files', () => {
     )[1];
 
     expect(excerpt).toContain(
-      '&lt;a href=&quot;https://example.com&quot;&gt;link&lt;/a&gt;',
+      '&lt;a href=&quot;/elsewhere&quot;&gt;link&lt;/a&gt;',
     );
     expect(excerpt).toContain('&lt;b&gt;');
     expect(excerpt).toContain('Fish &amp; chips');
