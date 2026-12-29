@@ -98,6 +98,14 @@ describe('sitemap route', () => {
     );
   });
 
+  it('gives a site with no pages an empty sitemap', async () => {
+    await writePage('notes.txt', 'Not a page');
+
+    const xml = await sitemap({ hostname: 'docs.example.com' });
+
+    expect(xml).toBe(HEADER + URLSET + '</urlset>');
+  });
+
   it('still lists a page whose Modified date cannot be read, without a date', async () => {
     await writePage('good.md', 'Text\n');
     await writePage('bad-date.md', '---\nModified: "2024-13-45"\n---\nText\n');

@@ -86,7 +86,7 @@
     "sanitize-filename": "1.6.5",
     "sanitize-html": "2.19.0",
     "session-file-store": "1.5.0",
-    "sitemap": "9.0.1",
+    "sitemap": "10.0.0",
     "validator": "13.15.35"
   },
   "devDependencies": {
