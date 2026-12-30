@@ -8,6 +8,8 @@ import route_wildcard from '../app/routes/wildcard.route.js';
 import { createConfig } from './configHelpers.js';
 
 const config = createConfig();
+// Midday UTC, so the date is the same in every time zone
+const FILE_TIME = new Date('2023-07-01T12:00:00Z');
 
 // utils.getLastModified path traversal
 
@@ -85,40 +87,28 @@ describe('utils.getLastModified - path traversal prevention', () => {
 
   it('throws ENOENT for nonexistent file inside content_dir', async () => {
     const file_path = path.join('test', 'content', 'does-not-exist.md');
-    try {
-      await utils.getLastModified(config, {}, file_path);
-      // Should not reach here
-      expect(true).toBe(false);
-    } catch (error) {
-      // Should be a filesystem error, not an access denied error
-      expect(error.message).not.toMatch(/Access denied/);
-      expect(error.code).toBe('ENOENT');
-    }
+    // A filesystem error, not Access denied
+    await expect(
+      utils.getLastModified(config, {}, file_path),
+    ).rejects.toMatchObject({ code: 'ENOENT' });
   });
 
   it('allows theme_dir files when theme_dir is configured', async () => {
-    const configWithTheme = {
-      ...config,
-      theme_dir: path.join('themes'),
-    };
-    // This will throw ENOENT because the theme file doesn't exist,
-    // but it should NOT throw "Access denied"
-    await expect(
-      utils.getLastModified(
-        configWithTheme,
-        {},
-        path.join('themes', 'default', 'templates', 'page.html'),
-      ),
-    ).rejects.toThrow();
-    // Verify it's a filesystem error, not an access denied error
+    const themeDir = fs.realpathSync(
+      fs.mkdtempSync(path.join(os.tmpdir(), 'raneto-theme-')),
+    );
     try {
-      await utils.getLastModified(
-        configWithTheme,
-        {},
-        path.join('themes', 'default', 'templates', 'page.html'),
+      const page = path.join(themeDir, 'page.html');
+      fs.writeFileSync(page, '');
+      fs.utimesSync(page, FILE_TIME, FILE_TIME);
+      await expect(utils.getLastModified(config, {}, page)).rejects.toThrow(
+        'Access denied',
       );
-    } catch (error) {
-      expect(error.message).not.toMatch(/Access denied/);
+      await expect(
+        utils.getLastModified({ ...config, theme_dir: themeDir }, {}, page),
+      ).resolves.toBe('1st Jul 2023');
+    } finally {
+      fs.rmSync(themeDir, { recursive: true, force: true });
     }
   });
 
@@ -385,15 +375,9 @@ describe('wildcard route - path traversal prevention', () => {
 
     await handler(req, res, next);
 
-    // / maps to /index which should look for index.md in content_dir
-    // Whether it renders or 404s, it should NOT escape the content directory
-    if (next.mock.calls.length > 0 && next.mock.calls[0][0]) {
-      // 404 is acceptable — the important thing is no path traversal
-      expect(next.mock.calls[0][0].status).toBe(404);
-    } else {
-      // If it rendered, that's also fine
-      expect(res.render).toHaveBeenCalled();
-    }
+    // / maps to /index, and test/content has no index.md
+    expect(next).toHaveBeenCalledWith(expect.objectContaining({ status: 404 }));
+    expect(res.render).not.toHaveBeenCalled();
   });
 
   it('returns 404 for path traversal via edit suffix stripping', async () => {

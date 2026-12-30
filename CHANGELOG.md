@@ -12,6 +12,7 @@
 - **[Security]** Search results show page text that looks like HTML, such as `&lt;a href=…&gt;`, as text instead of turning it into tags
 - **[Fix]** Google Analytics (`config.google_analytics_id`) loads without CSP nonces, on the login page too
 - **[Fix]** The CSP allows the hosts Google Analytics 4 sends to, regional ones included (`*.google-analytics.com`, `*.analytics.google.com`, `*.googletagmanager.com`)
+- **[Edit]** Lint with the promise and jest recommended rules
 - **[Deps]** Upgrading eslint from v9.39.5 to v10.17.0, upgrading plugins, drop prettier plugin
 - **[Deps]** Upgrading marked from v17.0.6 to v18.4.5
 - **[Fix]** No deprecation warning from express-rate-limit at startup

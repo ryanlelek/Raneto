@@ -89,23 +89,21 @@ describe('getFilepath - path traversal prevention', () => {
     expect(result).toBeNull();
   });
 
-  it('never returns a path outside the content directory', () => {
-    const attacks = [
-      { category: '../..', filename: 'etc/passwd' },
-      { category: '..', filename: '..' },
+  it.each([
+    [{ category: '../..', filename: 'etc/passwd' }, null],
+    [{ category: '..', filename: '..' }, null],
+    [
       { category: '', filename: '../../../etc/shadow' },
-      { category: '....', filename: '....passwd' },
-      { category: 'sub/../../', filename: 'file.md' },
-    ];
-    const contentRoot = path.resolve(content);
-    for (const a of attacks) {
-      const result = getFilepath({ content, ...a });
-      if (result !== null) {
-        const resolved = path.resolve(result);
-        expect(resolved.startsWith(contentRoot + path.sep)).toBe(true);
-      }
-    }
-  });
+      path.join(content, '......etcshadow'),
+    ],
+    [{ category: '....', filename: '....passwd' }, null],
+    [{ category: 'sub/../../', filename: 'file.md' }, null],
+  ])(
+    'never returns a path outside the content directory: %j',
+    (attack, want) => {
+      expect(getFilepath({ content, ...attack })).toBe(want);
+    },
+  );
 });
 
 // pageEdit.route - path traversal
@@ -256,22 +254,16 @@ describe('pageCreate.route - path traversal prevention', () => {
     await fs.remove(created);
   });
 
-  it('sanitizes traversal in category to safe path inside content_dir', async () => {
-    // "../../etc" → sanitize strips "/" → "....etc" → sanitizeFilename keeps it
-    // File is created inside content_dir, not outside
+  it('refuses a category that climbs out of content_dir', async () => {
     const handler = route_page_create(config);
     const req = { body: { category: '../../etc', name: 'evil' } };
     const res = createRes();
+    const before = await fs.readdir(tmpDir);
 
     await handler(req, res);
 
-    if (res._json.status === 0) {
-      // Verify the file was created strictly inside content_dir
-      const contentRoot = path.resolve(tmpDir);
-      const createdDir = path.join(tmpDir, '....etc');
-      expect(path.resolve(createdDir).startsWith(contentRoot)).toBe(true);
-      await fs.remove(createdDir);
-    }
+    expect(res._json).toEqual({ status: 1, message: 'Invalid file path' });
+    expect(await fs.readdir(tmpDir)).toEqual(before);
   });
 
   it('allows creating a valid page', async () => {
@@ -300,19 +292,16 @@ describe('categoryCreate.route - path traversal prevention', () => {
     expect(res._json.status).toBe(1);
   });
 
-  it('sanitizes traversal in category name to safe path', async () => {
-    // "../../etc" → sanitize strips "/" → "....etc" → created inside content_dir
+  it('refuses a category name that climbs out of content_dir', async () => {
     const handler = route_category_create(config);
     const req = { body: { category: '../../etc' } };
     const res = createRes();
+    const before = await fs.readdir(tmpDir);
 
     await handler(req, res);
 
-    if (res._json.status === 0) {
-      const created = path.join(tmpDir, '....etc');
-      expect(path.resolve(created).startsWith(path.resolve(tmpDir))).toBe(true);
-      await fs.remove(created);
-    }
+    expect(res._json).toEqual({ status: 1, message: 'Invalid category path' });
+    expect(await fs.readdir(tmpDir)).toEqual(before);
   });
 
   it('allows creating a valid category', async () => {

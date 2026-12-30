@@ -1,4 +1,5 @@
 import { jest } from '@jest/globals';
+import path from 'node:path';
 import contents_handler from '../app/core/contents.js';
 import { createConfig } from './configHelpers.js';
 
@@ -141,8 +142,19 @@ describe('#getPages()', () => {
 
   it('logs ignored content when debug is true', async () => {
     const spy = jest.spyOn(console, 'log').mockImplementation(() => {});
-    await contents_handler(null, { ...config, debug: true });
-    spy.mockRestore();
+    try {
+      await contents_handler(null, { ...config, debug: true });
+      expect(spy).toHaveBeenCalledWith(
+        'Directory ignored',
+        path.join(config.content_dir, 'sub', 'hidden'),
+      );
+      expect(spy).toHaveBeenCalledWith(
+        'Content ignored',
+        'sub/hidden/not_on_menu',
+      );
+    } finally {
+      spy.mockRestore();
+    }
   });
 
   it('strips index.md from file slugs', async () => {

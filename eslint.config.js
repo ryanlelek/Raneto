@@ -13,6 +13,7 @@ export default [
   js.configs.recommended,
   importX.flatConfigs.recommended,
   n.configs['flat/recommended-module'],
+  promise.configs['flat/recommended'],
   {
     files: ['**/*.js'],
     languageOptions: {
@@ -24,9 +25,7 @@ export default [
       },
     },
     plugins: {
-      promise,
       'unused-imports': unusedImports,
-      jest,
     },
     rules: {
       camelcase: 0,
@@ -49,6 +48,10 @@ export default [
     rules: {
       'n/no-unpublished-import': 'off',
     },
+  },
+  {
+    files: ['test/**/*.js'],
+    ...jest.configs['flat/recommended'],
   },
   {
     // Playwright tests: callbacks passed to page.evaluate() run in the browser

@@ -264,15 +264,12 @@ describe('#validateConfig()', () => {
   // Multiple errors
 
   it('collects multiple errors into one throw', () => {
-    expect(() => validateConfig({})).toThrow('Config validation failed');
-    try {
-      validateConfig({});
-    } catch (e) {
-      expect(e.message).toContain('config.session_secret');
-      expect(e.message).toContain('config.content_dir');
-      expect(e.message).toContain('config.image_url');
-      expect(e.message).toContain('config.base_url');
-    }
+    const validateEmpty = () => validateConfig({});
+    expect(validateEmpty).toThrow('Config validation failed');
+    expect(validateEmpty).toThrow('config.session_secret');
+    expect(validateEmpty).toThrow('config.content_dir');
+    expect(validateEmpty).toThrow('config.image_url');
+    expect(validateEmpty).toThrow('config.base_url');
   });
 });
 
