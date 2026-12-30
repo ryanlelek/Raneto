@@ -10,6 +10,10 @@ import globals from 'globals';
 const DEV_FILES = ['test/**/*.js', 'e2e/**/*.js', '*.config.js'];
 
 export default [
+  {
+    // Generated: the coverage report and built files
+    ignores: ['coverage/**', 'dist/**'],
+  },
   js.configs.recommended,
   importX.flatConfigs.recommended,
   n.configs['flat/recommended-module'],
@@ -21,7 +25,6 @@ export default [
       sourceType: 'module',
       globals: {
         ...globals.node,
-        ...globals.jest,
       },
     },
     plugins: {
