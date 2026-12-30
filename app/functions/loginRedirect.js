@@ -48,9 +48,23 @@ function loginUrl(config, req) {
   return `${login}?next=${encodeURIComponent(next)}`;
 }
 
+// A logged-out page request goes to the login page. Anything else, such as
+// the editor's save, gets a 401: a redirect would answer it with the login
+// page's HTML, which it can't tell from a failed save
+function refuseLoggedOut(config, req, res) {
+  if (req.method === 'GET' || req.method === 'HEAD') {
+    res.redirect(302, loginUrl(config, req));
+    return;
+  }
+  res.status(401).json({
+    status: 1,
+    message: config.lang.api.loginRequired || 'Login required',
+  });
+}
+
 // Where /rn-login sends the browser after a login
 function afterLoginUrl(config, next) {
   return `${config.base_url}${safeNextPath(next) ?? '/'}`;
 }
 
-export { afterLoginUrl, loginUrl, safeNextPath };
+export { afterLoginUrl, loginUrl, refuseLoggedOut, safeNextPath };

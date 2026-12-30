@@ -1,6 +1,9 @@
 // Broad end-to-end tests of the assembled app (app/index.js)
 // driven over HTTP with supertest
 import crypto from 'node:crypto';
+import fs from 'node:fs/promises';
+import os from 'node:os';
+import path from 'node:path';
 import session from 'express-session';
 import request from 'supertest';
 import initialize from '../app/index.js';
@@ -254,8 +257,9 @@ describe('app: login', () => {
       .post('/rn-edit')
       .send({})
       .timeout(REQUEST_TIMEOUT_MS);
-    expect(save.status).toBe(302);
-    expect(save.headers.location).toBe('/login');
+    // Not a redirect: the editor would get the login page's HTML
+    expect(save.status).toBe(401);
+    expect(save.body).toEqual({ status: 1, message: 'Login required' });
 
     const agent = request.agent(await serve(app));
     const wrong = await agent
@@ -277,6 +281,44 @@ describe('app: login', () => {
     expect(logout.headers.location).toBe('/');
     expect((await agent.get('/example-page/edit')).status).toBe(302);
   });
+
+  it.each(['/rn-edit', '/rn-delete', '/rn-add-page', '/rn-add-category'])(
+    'logged out, %s answers 401 and changes nothing',
+    async (route) => {
+      const dir = await fs.realpath(
+        await fs.mkdtemp(path.join(os.tmpdir(), 'raneto-logged-out-')),
+      );
+      try {
+        await fs.writeFile(path.join(dir, 'page.md'), 'Kept.\n');
+        const app = buildApp({
+          authentication: true,
+          authentication_for_edit: true,
+          allow_editing: true,
+          credentials,
+          content_dir: dir + path.sep,
+        });
+        const response = await request(await serve(app))
+          .post(route)
+          .type('form')
+          .send({
+            file: 'page',
+            content: 'Changed.',
+            name: 'new',
+            category: 'new',
+          })
+          .timeout(REQUEST_TIMEOUT_MS);
+        expect(response.status).toBe(401);
+        expect(response.headers.location).toBeUndefined();
+        expect(response.body).toEqual({ status: 1, message: 'Login required' });
+        expect(await fs.readdir(dir)).toEqual(['page.md']);
+        expect(await fs.readFile(path.join(dir, 'page.md'), 'utf8')).toBe(
+          'Kept.\n',
+        );
+      } finally {
+        await fs.rm(dir, { recursive: true, force: true });
+      }
+    },
+  );
 
   it('never sends the session cookie over plain HTTP in production', async () => {
     const app = buildApp(
