@@ -235,6 +235,41 @@ describe('app: public site without authentication', () => {
   });
 });
 
+describe('app: rate limit', () => {
+  // As app/index.js sets it
+  const RATE_LIMIT = 200;
+
+  it('counts pages, not the theme and translation files they load', async () => {
+    const server = await serve(buildApp());
+    for (let i = 0; i <= RATE_LIMIT; i++) {
+      for (const file of ['/scripts/raneto.js', '/translations/en.json']) {
+        const response = await request(server)
+          .get(file)
+          .timeout(REQUEST_TIMEOUT_MS);
+        expect(response.status).toBe(200);
+        expect(response.headers['ratelimit-remaining']).toBeUndefined();
+      }
+    }
+
+    const page = await request(server)
+      .get('/example-page')
+      .timeout(REQUEST_TIMEOUT_MS);
+    expect(page.status).toBe(200);
+    expect(page.headers['ratelimit-remaining']).toBe(String(RATE_LIMIT - 1));
+  });
+
+  it('refuses pages over the limit', async () => {
+    const server = await serve(buildApp());
+    for (let i = 0; i < RATE_LIMIT; i++) {
+      await request(server).get('/missing').timeout(REQUEST_TIMEOUT_MS);
+    }
+    const over = await request(server)
+      .get('/example-page')
+      .timeout(REQUEST_TIMEOUT_MS);
+    expect(over.status).toBe(429);
+  });
+});
+
 describe('app: login', () => {
   it('with authentication_for_edit, anyone can read and editing needs a login', async () => {
     const app = buildApp({

@@ -130,16 +130,6 @@ function initialize(
     app.use(morgan('dev'));
   }
 
-  // Rate limiting - 200 requests per minute per IP
-  app.use(
-    rateLimit({
-      windowMs: RATE_LIMIT_WINDOW_MS,
-      max: RATE_LIMIT_MAX_REQUESTS,
-      standardHeaders: true,
-      legacyHeaders: false,
-    }),
-  );
-
   // Generate CSP nonce per request
   app.use((req, res, next) => {
     res.locals.csp_nonce =
@@ -208,6 +198,18 @@ function initialize(
   router.use(
     '/translations',
     express.static(path.normalize(path.join(__dirname, 'translations'))),
+  );
+
+  // Rate limiting - 200 requests per minute per IP. After the static files:
+  // a page loads about 17 of them, so counting those stopped a reader after a
+  // dozen pages, and everyone at once behind a proxy
+  router.use(
+    rateLimit({
+      windowMs: RATE_LIMIT_WINDOW_MS,
+      max: RATE_LIMIT_MAX_REQUESTS,
+      standardHeaders: true,
+      legacyHeaders: false,
+    }),
   );
 
   // HTTP Authentication
