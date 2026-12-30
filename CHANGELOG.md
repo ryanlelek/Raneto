@@ -12,6 +12,7 @@
 - **[Security]** Search results show page text that looks like HTML, such as `&lt;a href=…&gt;`, as text instead of turning it into tags
 - **[Fix]** Google Analytics (`config.google_analytics_id`) loads without CSP nonces, on the login page too
 - **[Fix]** The CSP allows the hosts Google Analytics 4 sends to, regional ones included (`*.google-analytics.com`, `*.analytics.google.com`, `*.googletagmanager.com`)
+- **[Fix]** Ensuring every language file has every translation key (in English until translated)
 - **[Edit]** Sync repo settings for eslint, prettier, editorconfig
 - **[Add]** Browser tests for Add Page, Delete Page, and Add Category (#188, #218, #385)
 - **[Fix]** Rate limit counts pages, not the theme files they load

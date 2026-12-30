@@ -25,7 +25,8 @@
     "categoryCreated": "Kategorien blev oprettet",
     "categoryNotCreated": "Error creating category",
     "pageCreated": "Siden blev oprettet",
-    "pageNotCreated": "Error creating page"
+    "pageNotCreated": "Error creating page",
+    "loginRequired": "Login required"
   },
   "error": {
     "404": "Ups... Det ser ud til at denne side ikke eksisterer."
@@ -35,6 +36,8 @@
     "editor": "Editor",
     "pageSaved": "Siden blev succesfuldt gemt",
     "pageSaveError": "Der opstod en fejl ved forsøget på at gemme siden",
+    "loggedOut": "You were logged out, so the page is not saved yet. Log in again, then press Save.",
+    "logInNewTab": "Log in (opens in a new tab)",
     "headerMetaInfo": "Metadata",
     "lableMetaTitle": "Titel",
     "labelMetaTitle": "Titel",

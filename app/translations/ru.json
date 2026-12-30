@@ -25,7 +25,8 @@
     "categoryCreated": "Категория создана",
     "categoryNotCreated": "Error creating category",
     "pageCreated": "Страница создана",
-    "pageNotCreated": "Error creating page"
+    "pageNotCreated": "Error creating page",
+    "loginRequired": "Login required"
   },
   "error": {
     "404": "Упс. Данной страницы не существует."
@@ -35,6 +36,8 @@
     "editor": "Редактор",
     "pageSaved": "Страница успешно сохранена",
     "pageSaveError": "Ошибка при сохранении",
+    "loggedOut": "You were logged out, so the page is not saved yet. Log in again, then press Save.",
+    "logInNewTab": "Log in (opens in a new tab)",
     "headerMetaInfo": "Мета информация",
     "lableMetaTitle": "Заголовок",
     "labelMetaTitle": "Заголовок",

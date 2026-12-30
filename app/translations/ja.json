@@ -25,7 +25,8 @@
     "categoryCreated": "カテゴリを作成しました。",
     "categoryNotCreated": "Error creating category",
     "pageCreated": "ページを作成しました。",
-    "pageNotCreated": "Error creating page"
+    "pageNotCreated": "Error creating page",
+    "loginRequired": "Login required"
   },
   "error": {
     "404": "あらあら、ページがないようですよ。"
@@ -35,6 +36,8 @@
     "editor": "エディタ",
     "pageSaved": "保存しました。",
     "pageSaveError": "保存に失敗しました。",
+    "loggedOut": "You were logged out, so the page is not saved yet. Log in again, then press Save.",
+    "logInNewTab": "Log in (opens in a new tab)",
     "headerMetaInfo": "メタ情報",
     "lableMetaTitle": "タイトル",
     "labelMetaTitle": "タイトル",

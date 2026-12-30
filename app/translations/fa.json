@@ -25,7 +25,8 @@
     "categoryCreated": "دسته‌بندی ساخته شد",
     "categoryNotCreated": "Error creating category",
     "pageCreated": "برگه ساخته شد",
-    "pageNotCreated": "Error creating page"
+    "pageNotCreated": "Error creating page",
+    "loginRequired": "Login required"
   },
   "error": {
     "404": "اوخ. به نظر میرسه این صفحه وجود نداره."
@@ -35,6 +36,8 @@
     "editor": "ویرایشگر",
     "pageSaved": "برگه با موفقیت ذخیره شد",
     "pageSaveError": "خطا در ذخیره‌سازی برگه",
+    "loggedOut": "You were logged out, so the page is not saved yet. Log in again, then press Save.",
+    "logInNewTab": "Log in (opens in a new tab)",
     "headerMetaInfo": "اطلاعات فراتر",
     "lableMetaTitle": "عنوان",
     "labelMetaTitle": "عنوان",

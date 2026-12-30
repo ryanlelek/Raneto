@@ -25,7 +25,8 @@
     "categoryCreated": "Kategori opprettet",
     "categoryNotCreated": "Error creating category",
     "pageCreated": "Side opprettet",
-    "pageNotCreated": "Error creating page"
+    "pageNotCreated": "Error creating page",
+    "loginRequired": "Login required"
   },
   "error": {
     "404": "Whoops. Ser ut som denne siden ikke eksisterer."
@@ -35,6 +36,8 @@
     "editor": "Redigering",
     "pageSaved": "Side vellykket lagret",
     "pageSaveError": "Feil oppstått under lagring av side",
+    "loggedOut": "You were logged out, so the page is not saved yet. Log in again, then press Save.",
+    "logInNewTab": "Log in (opens in a new tab)",
     "headerMetaInfo": "Metadata",
     "lableMetaTitle": "Tittel",
     "labelMetaTitle": "Tittel",

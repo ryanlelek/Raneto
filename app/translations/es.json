@@ -25,7 +25,8 @@
     "categoryCreated": "Categoría Creada",
     "categoryNotCreated": "Error creating category",
     "pageCreated": "Página Creada",
-    "pageNotCreated": "Error creating page"
+    "pageNotCreated": "Error creating page",
+    "loginRequired": "Login required"
   },
   "error": {
     "404": "Whoops. Parece que esta página no existe."
@@ -35,6 +36,8 @@
     "editor": "Editor",
     "pageSaved": "Página Guardada con Exito",
     "pageSaveError": "Error Guardando la Página",
+    "loggedOut": "You were logged out, so the page is not saved yet. Log in again, then press Save.",
+    "logInNewTab": "Log in (opens in a new tab)",
     "headerMetaInfo": "Metadata",
     "lableMetaTitle": "Título",
     "labelMetaTitle": "Título",

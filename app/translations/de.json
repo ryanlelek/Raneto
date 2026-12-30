@@ -25,7 +25,8 @@
     "categoryCreated": "Kategorie angelegt",
     "categoryNotCreated": "Error creating category",
     "pageCreated": "Artikel angelegt",
-    "pageNotCreated": "Error creating page"
+    "pageNotCreated": "Error creating page",
+    "loginRequired": "Login required"
   },
   "error": {
     "404": "Ups. Sieht so aus als würde diese Seite nicht existieren."
@@ -35,6 +36,8 @@
     "editor": "Editor",
     "pageSaved": "Artikel erfolgreich gespeichert",
     "pageSaveError": "Fehler beim Speichern des Artikels",
+    "loggedOut": "You were logged out, so the page is not saved yet. Log in again, then press Save.",
+    "logInNewTab": "Log in (opens in a new tab)",
     "headerMetaInfo": "Metadata",
     "lableMetaTitle": "Titel",
     "labelMetaTitle": "Titel",

@@ -25,7 +25,8 @@
     "categoryCreated": "分类已创建",
     "categoryNotCreated": "Error creating category",
     "pageCreated": "页面已创建",
-    "pageNotCreated": "Error creating page"
+    "pageNotCreated": "Error creating page",
+    "loginRequired": "Login required"
   },
   "error": {
     "404": "对不起，您所请求的页面不存在。"
@@ -35,6 +36,8 @@
     "editor": "编辑器",
     "pageSaved": "页面已保存",
     "pageSaveError": "页面保存出错",
+    "loggedOut": "You were logged out, so the page is not saved yet. Log in again, then press Save.",
+    "logInNewTab": "Log in (opens in a new tab)",
     "headerMetaInfo": "元数据信息",
     "lableMetaTitle": "标题",
     "labelMetaTitle": "标题",

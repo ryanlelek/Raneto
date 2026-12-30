@@ -25,7 +25,8 @@
     "categoryCreated": "Categorie Creată",
     "categoryNotCreated": "Error creating category",
     "pageCreated": "Pagină Creată",
-    "pageNotCreated": "Error creating page"
+    "pageNotCreated": "Error creating page",
+    "loginRequired": "Login required"
   },
   "error": {
     "404": "Oopa. Se pare că această pagină nu există."
@@ -35,6 +36,8 @@
     "editor": "Editor",
     "pageSaved": "Pagină Salvată cu Success",
     "pageSaveError": "Eroare la Salvarea Paginii",
+    "loggedOut": "You were logged out, so the page is not saved yet. Log in again, then press Save.",
+    "logInNewTab": "Log in (opens in a new tab)",
     "headerMetaInfo": "Metadata",
     "lableMetaTitle": "Titlu",
     "labelMetaTitle": "Titlu",

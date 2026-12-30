@@ -25,7 +25,8 @@
     "categoryCreated": "Kategoria luotu",
     "categoryNotCreated": "Error creating category",
     "pageCreated": "Sivu luotu",
-    "pageNotCreated": "Error creating page"
+    "pageNotCreated": "Error creating page",
+    "loginRequired": "Login required"
   },
   "error": {
     "404": "Whoops. Näyttää siltä, että tätä sivua ei ole olemassa."
@@ -35,6 +36,8 @@
     "editor": "Editori",
     "pageSaved": "Sivu tallennettu onnistuneesti",
     "pageSaveError": "Virhe sivun tallentamisessa",
+    "loggedOut": "You were logged out, so the page is not saved yet. Log in again, then press Save.",
+    "logInNewTab": "Log in (opens in a new tab)",
     "headerMetaInfo": "Meta tiedot",
     "lableMetaTitle": "Otsikko",
     "labelMetaTitle": "Otsikko",
