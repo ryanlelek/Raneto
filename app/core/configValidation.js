@@ -121,6 +121,10 @@ function validateConfig(config, logger = console) {
   // CSP nonce type
   if (config.csp_nonce !== undefined && typeof config.csp_nonce !== 'boolean') {
     errors.push('config.csp_nonce must be a boolean');
+  } else if (config.csp_nonce === false && config.allow_editing === true) {
+    warnings.push(
+      "config.csp_nonce is false — the CSP blocks the editor's styles; leave csp_nonce unset or true to allow them",
+    );
   }
 
   // Plain HTTP opt-out (local development)

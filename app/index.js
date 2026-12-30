@@ -169,7 +169,9 @@ function initialize(
     );
   }
 
-  if (config.csp_nonce === true) {
+  // On unless set to false: the page hands this nonce to its scripts, and the
+  // editor gives it to CodeMirror's <style> element
+  if (config.csp_nonce !== false) {
     cspDirectives.scriptSrc.push(cspNonce);
     cspDirectives.styleSrc.push(cspNonce);
   }

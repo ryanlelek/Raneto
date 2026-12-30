@@ -54,6 +54,23 @@ function readPage(name) {
   return fs.readFile(path.join(site.contentDir, name), 'utf8');
 }
 
+test('the editor loads its styles without breaking the Content Security Policy', async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    window.cspViolations = [];
+    document.addEventListener('securitypolicyviolation', (event) => {
+      window.cspViolations.push(
+        `${event.violatedDirective} ${event.blockedURI} ${event.sourceFile}`,
+      );
+    });
+  });
+  await page.goto(`${site.url}/guide/start/edit`);
+  // CodeMirror's own styles applied: its editor is a flex column
+  await expect(page.locator('.cm-editor')).toHaveCSS('display', 'flex');
+  expect(await page.evaluate(() => window.cspViolations)).toEqual([]);
+});
+
 test('the preview shows images, links, percent-vars and line breaks as the saved page does', async ({
   page,
 }) => {

@@ -160,6 +160,40 @@ describe('#validateConfig()', () => {
     ).toThrow('config.searchExtraLanguages must be a list');
   });
 
+  // CSP nonce
+
+  it('warns that csp_nonce false blocks the editor styles', () => {
+    const logger = recordingLogger();
+    validateConfig(
+      { ...validBase, csp_nonce: false, allow_editing: true },
+      logger,
+    );
+    expect(logger.warnings).toEqual([
+      expect.stringContaining(
+        "config.csp_nonce is false — the CSP blocks the editor's styles",
+      ),
+    ]);
+  });
+
+  it.each([
+    ['unset with editing', { allow_editing: true }],
+    ['true with editing', { csp_nonce: true, allow_editing: true }],
+    ['false without editing', { csp_nonce: false, allow_editing: false }],
+  ])('does not warn about csp_nonce %s', (_name, settings) => {
+    const logger = recordingLogger();
+    // With a login, so editing without authentication doesn't warn
+    validateConfig(
+      {
+        ...validBase,
+        authentication: true,
+        credentials: [{ username: 'admin', password: 'StrongPassword123!' }],
+        ...settings,
+      },
+      logger,
+    );
+    expect(logger.warnings).toEqual([]);
+  });
+
   // Read protection
 
   it('warns that authentication_for_read alone does not protect reading', () => {

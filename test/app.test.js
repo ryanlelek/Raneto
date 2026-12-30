@@ -148,12 +148,18 @@ describe('app: public site without authentication', () => {
     expect(home.headers['set-cookie']).toBeUndefined();
   });
 
-  it('adds CSP nonces and Google Analytics sources only when configured', async () => {
+  it('adds CSP nonces unless csp_nonce is false, and Google Analytics sources only when configured', async () => {
     const plain = await get(buildApp(), '/');
     expect(plain.headers['content-security-policy']).not.toContain(
       'googletagmanager',
     );
-    expect(cspNonce(plain)).toBeUndefined();
+    // Unset means on: the header lists the nonce the page carries
+    expect(cspNonce(plain)).toBeTruthy();
+    expect(pageNonce(plain)).toBe(cspNonce(plain));
+
+    const off = await get(buildApp({ csp_nonce: false }), '/');
+    expect(cspNonce(off)).toBeUndefined();
+    expect(pageNonce(off)).toBe('');
 
     const app = buildApp({ csp_nonce: true, google_analytics_id: 'G-TEST123' });
     const first = await get(app, '/');
