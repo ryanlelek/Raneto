@@ -2,6 +2,7 @@
 
 ## UNRELEASED / v0.18.2
 
+- **[Fix]** Pages pass the WCAG 2.2 AA checks: darker teal buttons and text, underlined links in page text, and a label for the editor
 - **[BREAKING]** Minimum Node.js is v26.15.1 LTS
 - **[BREAKING]** Replacing config "analytics" with "google_analytics_id"
 - **[Fix]** Home page no longer fails when config.home_meta is omitted

@@ -1,0 +1,133 @@
+// Every page passes axe's WCAG 2.2 AA checks, in light and dark color schemes.
+// No rule is turned off and no violation is skipped
+import crypto from 'node:crypto';
+import { AxeBuilder } from '@axe-core/playwright';
+import { expect, test } from '@playwright/test';
+import { startSite } from './site.js';
+
+const WCAG_TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
+const USERNAME = 'editor';
+const PASSWORD = crypto.randomBytes(24).toString('base64');
+
+const FILES = {
+  'images/dot.svg':
+    '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16">' +
+    '<rect width="16" height="16" fill="#888"/></svg>\n',
+  'welcome.md': '---\nTitle: Welcome\n---\nRead the guide first.\n',
+  'guide/start.md':
+    '---\nTitle: Getting Started\n---\n' +
+    '## Install\n\nRun the installer. See [More](/guide/more).\n\n' +
+    '![A grey dot](%image_url%/dot.svg)\n\n' +
+    '```js\nconst answer = 42;\n```\n\n' +
+    '## Settings\n\n| Name | Default |\n| --- | --- |\n| port | 8080 |\n',
+  'guide/more.md': '---\nTitle: More\n---\nMore about the installer.\n',
+};
+
+async function expectNoViolations(page) {
+  const results = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze();
+  expect(results.violations).toEqual([]);
+}
+
+for (const colorScheme of ['light', 'dark']) {
+  test.describe(`${colorScheme} color scheme`, () => {
+    test.use({ colorScheme });
+
+    test.describe('reading and editing', () => {
+      let site;
+
+      test.beforeAll(async () => {
+        site = await startSite(FILES, {
+          allow_editing: true,
+          menu_on_pages: true,
+          menu_on_page_collapsible: true,
+          table_of_contents: true,
+        });
+      });
+
+      test.afterAll(async () => {
+        await site.close();
+      });
+
+      test('the home page', async ({ page }) => {
+        await page.goto(site.url);
+        await expect(page.getByRole('link', { name: 'Welcome' })).toBeVisible();
+        await expectNoViolations(page);
+      });
+
+      test('a page with headings, a picture, code and a table', async ({
+        page,
+      }) => {
+        await page.goto(`${site.url}/guide/start`);
+        await expect(
+          page.getByRole('heading', { name: 'Settings' }),
+        ).toBeVisible();
+        await expectNoViolations(page);
+      });
+
+      test('search results', async ({ page }) => {
+        await page.goto(`${site.url}/?search=installer`);
+        await expect(
+          page.getByRole('link', { name: 'Getting Started' }).first(),
+        ).toBeVisible();
+        await expectNoViolations(page);
+      });
+
+      test('the editor', async ({ page }) => {
+        await page.goto(`${site.url}/guide/start/edit`);
+        await expect(page.locator('.cm-editor')).toBeVisible();
+        await expectNoViolations(page);
+      });
+
+      test('a missing page', async ({ page }) => {
+        const response = await page.goto(`${site.url}/no/such/page`);
+        expect(response.status()).toBe(404);
+        await expectNoViolations(page);
+      });
+    });
+
+    test.describe('logging in', () => {
+      let site;
+
+      test.beforeAll(async () => {
+        site = await startSite(FILES, {
+          authentication: true,
+          authentication_for_edit: true,
+          allow_editing: true,
+          credentials: [{ username: USERNAME, password: PASSWORD }],
+        });
+      });
+
+      test.afterAll(async () => {
+        await site.close();
+      });
+
+      test('a page with the Login button', async ({ page }) => {
+        await page.goto(`${site.url}/guide/start`);
+        await expect(page.getByRole('link', { name: 'Login' })).toBeVisible();
+        await expectNoViolations(page);
+      });
+
+      test('the login page', async ({ page }) => {
+        await page.goto(`${site.url}/login`);
+        await expect(
+          page.getByLabel('Password', { exact: true }),
+        ).toBeVisible();
+        await expectNoViolations(page);
+      });
+
+      test('a page with the user menu open, once logged in', async ({
+        page,
+      }) => {
+        await page.goto(`${site.url}/login`);
+        await page.getByLabel('Username', { exact: true }).fill(USERNAME);
+        await page.getByLabel('Password', { exact: true }).fill(PASSWORD);
+        await page.getByRole('button', { name: 'Login' }).click();
+        await expect(page).toHaveURL(`${site.url}/`);
+        await page.goto(`${site.url}/guide/start`);
+        await page.getByRole('button', { name: USERNAME }).click();
+        await expect(page.getByRole('link', { name: 'Logout' })).toBeVisible();
+        await expectNoViolations(page);
+      });
+    });
+  });
+}
