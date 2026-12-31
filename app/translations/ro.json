@@ -11,7 +11,8 @@
     "addPage": "Adaugă pagină",
     "reallyDeletePage": "Ești sigur că vrei să ștergi această paginpă?",
     "mainArticles": "Articole principale",
-    "editor": "Editor"
+    "editor": "Editor",
+    "sidebar": "Pages"
   },
   "api": {
     "loginSuccessful": "Autentificare Reușită",
@@ -53,7 +54,9 @@
     "login": "Logare",
     "logout": "Deconectare",
     "username": "Nume Utilizator",
-    "password": "Parolă"
+    "password": "Parolă",
+    "googleSignIn": "Sign in with Google",
+    "or": "or"
   },
   "page": {
     "addCategory": "Adaugă categorie",

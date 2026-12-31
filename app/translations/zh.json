@@ -11,7 +11,8 @@
     "addPage": "新建页面",
     "reallyDeletePage": "确定要删除这个页面么？",
     "mainArticles": "主要文章",
-    "editor": "编辑器"
+    "editor": "编辑器",
+    "sidebar": "Pages"
   },
   "api": {
     "loginSuccessful": "登陆成功",
@@ -53,7 +54,9 @@
     "login": "登录",
     "logout": "登出",
     "username": "用户名",
-    "password": "密码"
+    "password": "密码",
+    "googleSignIn": "Sign in with Google",
+    "or": "or"
   },
   "page": {
     "addCategory": "添加分类",

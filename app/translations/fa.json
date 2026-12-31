@@ -11,7 +11,8 @@
     "addPage": "افزودن برگه",
     "reallyDeletePage": "از حذف این برگه مطمئنید؟",
     "mainArticles": "نوشته‌های اصلی",
-    "editor": "ویرایشگر"
+    "editor": "ویرایشگر",
+    "sidebar": "Pages"
   },
   "api": {
     "loginSuccessful": "با موفقیت وارد شدید",
@@ -53,7 +54,9 @@
     "login": "ورود",
     "logout": "خروج",
     "username": "نام کاربری",
-    "password": "گذرواژه"
+    "password": "گذرواژه",
+    "googleSignIn": "Sign in with Google",
+    "or": "or"
   },
   "page": {
     "addCategory": "افزودن دسته‌بندی",

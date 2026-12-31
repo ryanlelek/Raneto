@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { THEME } from './configHelpers.js';
 
 const DIR = path.join(import.meta.dirname, '..', 'app', 'translations');
 
@@ -19,6 +20,22 @@ const OTHERS = fs
   .readdirSync(DIR)
   .filter((file) => file.endsWith('.json') && file !== 'en.json');
 
+// Every {{lang.…}} key in the templates of the theme the app uses
+function themeKeys() {
+  const dir = path.join(THEME.theme_dir, THEME.theme_name, 'templates');
+  const keys = new Set();
+  for (const file of fs.readdirSync(dir, { recursive: true })) {
+    if (!file.endsWith('.html')) {
+      continue;
+    }
+    const text = fs.readFileSync(path.join(dir, file), 'utf8');
+    for (const [, key] of text.matchAll(/\{\{\{?[#^/&]?\s*lang\.([\w.]+)/g)) {
+      keys.add(key);
+    }
+  }
+  return [...keys].toSorted();
+}
+
 describe('translations', () => {
   it('has languages besides English to check', () => {
     expect(OTHERS.length).toBeGreaterThan(0);
@@ -26,5 +43,11 @@ describe('translations', () => {
 
   it.each(OTHERS)('%s has the same keys as en.json, in order', (file) => {
     expect(keyPaths(read(file))).toEqual(ENGLISH);
+  });
+
+  it("has every key the theme's templates use", () => {
+    const used = themeKeys();
+    expect(used).toContain('global.sidebar');
+    expect(used.filter((key) => !ENGLISH.includes(key))).toEqual([]);
   });
 });

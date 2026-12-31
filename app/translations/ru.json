@@ -11,7 +11,8 @@
     "addPage": "Добавить страницу",
     "reallyDeletePage": "Вы действительно хотите удалить эту страницу?",
     "mainArticles": "Статьи",
-    "editor": "Редактор"
+    "editor": "Редактор",
+    "sidebar": "Pages"
   },
   "api": {
     "loginSuccessful": "Вы успешно вошли",
@@ -53,7 +54,9 @@
     "login": "Вход",
     "logout": "Выход",
     "username": "Логин",
-    "password": "Пароль"
+    "password": "Пароль",
+    "googleSignIn": "Sign in with Google",
+    "or": "or"
   },
   "page": {
     "addCategory": "Добавить категорию",

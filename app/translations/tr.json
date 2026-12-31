@@ -11,7 +11,8 @@
     "addPage": "Sayfa ekle",
     "reallyDeletePage": "Bu sayfayı silmek istediğinize emin misiniz?",
     "mainArticles": "Başlıklar",
-    "editor": "Editör"
+    "editor": "Editör",
+    "sidebar": "Pages"
   },
   "api": {
     "loginSuccessful": "Giriş Başarılı",
@@ -53,7 +54,9 @@
     "login": "Giriş Yap",
     "logout": "Çıkış Yap",
     "username": "Kullanıcı Adı",
-    "password": "Şifre"
+    "password": "Şifre",
+    "googleSignIn": "Sign in with Google",
+    "or": "or"
   },
   "page": {
     "addCategory": "Kategori ekle",

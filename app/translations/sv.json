@@ -11,7 +11,8 @@
     "addPage": "Lägg till sida",
     "reallyDeletePage": "Är du säker på att du vill ta bort denna sidan?",
     "mainArticles": "Huvudartikel",
-    "editor": "Textredigerare"
+    "editor": "Textredigerare",
+    "sidebar": "Pages"
   },
   "api": {
     "loginSuccessful": "Inloggningen lyckades",
@@ -53,7 +54,9 @@
     "login": "Logga in",
     "logout": "Logga ut",
     "username": "Användarnamn",
-    "password": "Lösenord"
+    "password": "Lösenord",
+    "googleSignIn": "Sign in with Google",
+    "or": "or"
   },
   "page": {
     "addCategory": "Lägg till kategori",

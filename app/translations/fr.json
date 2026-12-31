@@ -11,7 +11,8 @@
     "addPage": "Ajout de page",
     "reallyDeletePage": "Etes-vous sûr de vouloir supprimer cette page ?",
     "mainArticles": "Articles principaux",
-    "editor": "Editeur"
+    "editor": "Editeur",
+    "sidebar": "Pages"
   },
   "api": {
     "loginSuccessful": "Connexion avec succès",
@@ -53,7 +54,9 @@
     "login": "Connexion",
     "logout": "Déconnexion",
     "username": "Utilisateur",
-    "password": "Mot de passe"
+    "password": "Mot de passe",
+    "googleSignIn": "Sign in with Google",
+    "or": "or"
   },
   "page": {
     "addCategory": "Ajouter une categorie",

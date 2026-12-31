@@ -11,7 +11,8 @@
     "addPage": "ページ追加",
     "reallyDeletePage": "このページを削除してよいですか？",
     "mainArticles": "メイン記事",
-    "editor": "作成者"
+    "editor": "作成者",
+    "sidebar": "Pages"
   },
   "api": {
     "loginSuccessful": "ログインしました。",
@@ -53,7 +54,9 @@
     "login": "ログイン",
     "logout": "ログアウト",
     "username": "ユーザ名",
-    "password": "パスワード"
+    "password": "パスワード",
+    "googleSignIn": "Sign in with Google",
+    "or": "or"
   },
   "page": {
     "addCategory": "カテゴリを追加",

@@ -11,7 +11,8 @@
     "addPage": "Lisää sivu",
     "reallyDeletePage": "Oletko varma että haluat poistaa sivun?",
     "mainArticles": "Tärkeimmät artikkelit",
-    "editor": "Editori"
+    "editor": "Editori",
+    "sidebar": "Pages"
   },
   "api": {
     "loginSuccessful": "Kirjautuminen onnistui",
@@ -53,7 +54,9 @@
     "login": "Kirjaudu",
     "logout": "Kirjaudu ulos",
     "username": "Käyttäjätunnus",
-    "password": "Salasana"
+    "password": "Salasana",
+    "googleSignIn": "Sign in with Google",
+    "or": "or"
   },
   "page": {
     "addCategory": "Lisää kategoria",

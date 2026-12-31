@@ -11,7 +11,8 @@
     "addPage": "Legg til side",
     "reallyDeletePage": "Er du sikker på at du vil slette denne siden?",
     "mainArticles": "Hovedartikler",
-    "editor": "Redigering"
+    "editor": "Redigering",
+    "sidebar": "Pages"
   },
   "api": {
     "loginSuccessful": "Innlogging vellykket",
@@ -53,7 +54,9 @@
     "login": "Logg inn",
     "logout": "Logg ut",
     "username": "Brukernavn",
-    "password": "Passord"
+    "password": "Passord",
+    "googleSignIn": "Sign in with Google",
+    "or": "or"
   },
   "page": {
     "addCategory": "Legg til kategori",

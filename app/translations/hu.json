@@ -11,7 +11,8 @@
     "addPage": "Oldal hozzáadása",
     "reallyDeletePage": "Biztosan törölni szeretnéd ezt az oldalt?",
     "mainArticles": "Fő cikkek",
-    "editor": "Szerkesztő"
+    "editor": "Szerkesztő",
+    "sidebar": "Pages"
   },
   "api": {
     "loginSuccessful": "Sikeres bejelentkezés",
@@ -53,7 +54,9 @@
     "login": "Bejelentkezés",
     "logout": "Kijelentkezés",
     "username": "Felhasználónév",
-    "password": "Jelszó"
+    "password": "Jelszó",
+    "googleSignIn": "Sign in with Google",
+    "or": "or"
   },
   "page": {
     "addCategory": "Kategória hozzáadása",
