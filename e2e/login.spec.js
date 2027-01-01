@@ -192,3 +192,18 @@ test.describe('with JavaScript off', () => {
     await expect(page.getByLabel('Username', { exact: true })).toBeFocused();
   });
 });
+
+test.describe('with the system set to dark', () => {
+  test.use({ colorScheme: 'dark' });
+
+  test('the login messages are dark too', async ({ page }) => {
+    await page.goto(`${site.url}/login`);
+    await page.getByLabel('Username', { exact: true }).fill(USERNAME);
+    await page.getByLabel('Password', { exact: true }).fill('wrong');
+    await page.getByRole('button', { name: 'Login' }).click();
+    const dialog = page.getByRole('dialog');
+    await expect(dialog).toContainText('Invalid Username/Password Combination');
+    await expect(dialog).toHaveCSS('background-color', 'rgb(26, 32, 44)');
+    await expect(dialog).toHaveCSS('color', 'rgb(203, 213, 224)');
+  });
+});

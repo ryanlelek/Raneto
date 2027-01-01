@@ -185,3 +185,19 @@ test('a title from the first heading stays out of the Title field, and no header
     '# My Topic\n\nAbout my topic.\n',
   );
 });
+
+test('the editor follows the light or dark system setting, as it changes', async ({
+  page,
+}) => {
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await page.goto(`${site.url}/guide/start/edit`);
+  // CodeMirror's gutters, and the theme's line numbers in them
+  const gutters = page.locator('.cm-gutters');
+  const line = page.locator('.cm-lineNumbers .cm-gutterElement').last();
+  await expect(gutters).toHaveCSS('background-color', 'rgb(51, 51, 56)');
+  await expect(line).toHaveCSS('color', 'rgb(160, 174, 192)');
+
+  await page.emulateMedia({ colorScheme: 'light' });
+  await expect(gutters).toHaveCSS('background-color', 'rgb(245, 245, 245)');
+  await expect(line).toHaveCSS('color', 'rgb(90, 98, 107)');
+});

@@ -96,12 +96,33 @@ test('code blocks are highlighted (#299)', async ({ page }) => {
   await expect(code.locator('.hljs-number')).toHaveText('42');
 });
 
-for (const [colorScheme, background, keyword] of [
-  ['light', 'rgb(247, 250, 252)', 'rgb(121, 40, 161)'],
-  ['dark', 'rgb(43, 43, 43)', 'rgb(220, 198, 224)'],
+for (const [colorScheme, background, keyword, pageBackground, pageText] of [
+  [
+    'light',
+    'rgb(247, 250, 252)',
+    'rgb(121, 40, 161)',
+    'rgb(255, 255, 255)',
+    'rgb(74, 85, 104)',
+  ],
+  [
+    'dark',
+    'rgb(43, 43, 43)',
+    'rgb(220, 198, 224)',
+    'rgb(26, 32, 44)',
+    'rgb(203, 213, 224)',
+  ],
 ]) {
   test.describe(`${colorScheme} color scheme`, () => {
     test.use({ colorScheme });
+
+    test(`pages take the ${colorScheme} colors of the system setting`, async ({
+      page,
+    }) => {
+      await page.goto(`${site.url}/code`);
+      const body = page.locator('body');
+      await expect(body).toHaveCSS('background-color', pageBackground);
+      await expect(body).toHaveCSS('color', pageText);
+    });
 
     test(`code blocks take the ${colorScheme} highlighting colors of the system setting`, async ({
       page,

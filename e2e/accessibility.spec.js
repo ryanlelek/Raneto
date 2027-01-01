@@ -16,7 +16,8 @@ const FILES = {
   'welcome.md': '---\nTitle: Welcome\n---\nRead the guide first.\n',
   'guide/start.md':
     '---\nTitle: Getting Started\n---\n' +
-    '## Install\n\nRun the installer. See [More](/guide/more).\n\n' +
+    '## Install\n\nRun the *installer*. See [More](/guide/more "More about it").\n\n' +
+    '<!-- Checked in the editor too: a comment, an &amp; and ~~struck~~ text -->\n\n' +
     '![A grey dot](%image_url%/dot.svg)\n\n' +
     '```js\n// The answer\nconst answer = { text: "forty-two", value: 42 };\n```\n\n' +
     '## Settings\n\n| Name | Default |\n| --- | --- |\n| port | 8080 |\n',
@@ -24,9 +25,10 @@ const FILES = {
 };
 
 async function expectNoViolations(page) {
-  // Colors are checked once transitions, such as a hover's, have finished
+  // Colors are checked once transitions, such as a hover's, have finished or
+  // been canceled, as a dialog's are when it replaces them
   await page.evaluate(() =>
-    Promise.all(
+    Promise.allSettled(
       document.getAnimations().map((animation) => animation.finished),
     ),
   );
@@ -86,6 +88,24 @@ for (const colorScheme of ['light', 'dark']) {
         await expectNoViolations(page);
       });
 
+      test('the editor after saving, with its message', async ({ page }) => {
+        await page.goto(`${site.url}/guide/start/edit`);
+        await page.getByRole('button', { name: 'Save' }).first().click();
+        await expect(page.locator('#edit-status')).toHaveText(
+          'Page Successfully Saved',
+        );
+        await expectNoViolations(page);
+      });
+
+      test('the Add page dialog', async ({ page }) => {
+        await page.goto(`${site.url}/guide/start`);
+        await page.getByRole('button', { name: 'Add page: Guide' }).click();
+        await expect(
+          page.getByRole('dialog').getByLabel('Page Name'),
+        ).toBeVisible();
+        await expectNoViolations(page);
+      });
+
       test('a missing page', async ({ page }) => {
         const response = await page.goto(`${site.url}/no/such/page`);
         expect(response.status()).toBe(404);
@@ -121,6 +141,17 @@ for (const colorScheme of ['light', 'dark']) {
         await expect(
           page.getByLabel('Password', { exact: true }),
         ).toBeVisible();
+        await expectNoViolations(page);
+      });
+
+      test('the message for a wrong password', async ({ page }) => {
+        await page.goto(`${site.url}/login`);
+        await page.getByLabel('Username', { exact: true }).fill(USERNAME);
+        await page.getByLabel('Password', { exact: true }).fill('wrong');
+        await page.getByRole('button', { name: 'Login' }).click();
+        await expect(page.getByRole('dialog')).toContainText(
+          'Invalid Username/Password Combination',
+        );
         await expectNoViolations(page);
       });
 
