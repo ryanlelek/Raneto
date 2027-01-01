@@ -130,3 +130,65 @@ test('Add page after being logged out goes to the login page, then back', async 
   await logIn(page);
   await expect(page).toHaveURL(`${site.url}/guide/start`);
 });
+
+test('the login page starts in the username field, and stops an empty login in the browser', async ({
+  page,
+}) => {
+  const logins = [];
+  page.on('request', (request) => {
+    if (request.url().endsWith('/rn-login')) {
+      logins.push(request);
+    }
+  });
+  await page.goto(`${site.url}/login`);
+  const username = page.getByLabel('Username', { exact: true });
+  const password = page.getByLabel('Password', { exact: true });
+  await expect(username).toBeFocused();
+
+  await page.getByRole('button', { name: 'Login' }).click();
+  await expect(username).toBeFocused();
+  expect(await username.evaluate((input) => input.validity.valueMissing)).toBe(
+    true,
+  );
+
+  await username.fill(USERNAME);
+  await page.getByRole('button', { name: 'Login' }).click();
+  await expect(password).toBeFocused();
+  expect(await password.evaluate((input) => input.validity.valueMissing)).toBe(
+    true,
+  );
+  expect(logins).toEqual([]);
+  await expect(page).toHaveURL(`${site.url}/login`);
+});
+
+test('a login that fails to reach Raneto says why', async ({ page }) => {
+  await page.goto(`${site.url}/login`);
+  await page.getByLabel('Username', { exact: true }).fill(USERNAME);
+  await page.getByLabel('Password', { exact: true }).fill(PASSWORD);
+  const dialog = page.getByRole('dialog');
+
+  await page.route('**/rn-login', (route) => route.fulfill({ status: 503 }));
+  await page.getByRole('button', { name: 'Login' }).click();
+  await expect(dialog).toContainText('Error: 503');
+  await expect(dialog.locator('.swal2-error')).toBeVisible();
+  await dialog.getByRole('button', { name: 'OK' }).click();
+  await expect(dialog).toBeHidden();
+
+  await page.unroute('**/rn-login');
+  await page.route('**/rn-login', (route) => route.abort());
+  await page.getByRole('button', { name: 'Login' }).click();
+  await expect(dialog).toContainText(
+    'Network error. Please check your connection.',
+  );
+});
+
+test.describe('with JavaScript off', () => {
+  test.use({ javaScriptEnabled: false });
+
+  test('the login page starts in the username field, with no script needed', async ({
+    page,
+  }) => {
+    await page.goto(`${site.url}/login`);
+    await expect(page.getByLabel('Username', { exact: true })).toBeFocused();
+  });
+});

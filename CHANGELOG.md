@@ -2,6 +2,7 @@
 
 ## UNRELEASED / v0.18.2
 
+- **[Edit]** The login page starts in the username field with no script needed and leaves empty fields to the browser
 - **[Fix]** Right-to-left pages (config.rtl_layout) are set in the HTML, with no script needed
 - **[Fix]** The menu hides an empty "Main articles" category, except from editors, who use its Add page button
 - **[Add]** Browser tests run in Firefox and WebKit too
