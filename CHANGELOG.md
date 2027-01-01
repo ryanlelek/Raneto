@@ -2,6 +2,7 @@
 
 ## UNRELEASED / v0.18.2
 
+- **[Add]** Browser tests run in Firefox and WebKit too
 - **[Add]** Browser tests for the WCAG 2.2 criteria axe can't check
 - **[Fix]** Pages pass the WCAG 2.2 AA checks: darker teal buttons and text, underlined links in page text, and a label for the editor
 - **[BREAKING]** Minimum Node.js is v26.15.1 LTS

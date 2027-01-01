@@ -24,6 +24,12 @@ const FILES = {
 };
 
 async function expectNoViolations(page) {
+  // Colors are checked once transitions, such as a hover's, have finished
+  await page.evaluate(() =>
+    Promise.all(
+      document.getAnimations().map((animation) => animation.finished),
+    ),
+  );
   const results = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze();
   expect(results.violations).toEqual([]);
 }
@@ -101,9 +107,10 @@ for (const colorScheme of ['light', 'dark']) {
         await site.close();
       });
 
-      test('a page with the Login button', async ({ page }) => {
+      test('a page with the mouse over the Login button', async ({ page }) => {
         await page.goto(`${site.url}/guide/start`);
-        await expect(page.getByRole('link', { name: 'Login' })).toBeVisible();
+        // The header buttons turn lighter under the mouse, against white text
+        await page.getByRole('link', { name: 'Login' }).hover();
         await expectNoViolations(page);
       });
 
