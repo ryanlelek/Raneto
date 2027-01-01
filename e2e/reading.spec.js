@@ -124,3 +124,32 @@ test('search results highlight the words, and page text that looks like HTML sta
   await expect(excerpt).toContainText('tag <b>bold</b> is shown as text');
   await expect(excerpt.locator('b')).toHaveCount(0);
 });
+
+test.describe('with JavaScript off', () => {
+  test.use({ javaScriptEnabled: false });
+
+  test('config.rtl_layout lays every page out right to left, with no script needed', async ({
+    page,
+  }) => {
+    const rtl = await startSite(
+      { 'welcome.md': '---\nTitle: Welcome\n---\nHello.\n' },
+      {
+        rtl_layout: true,
+        authentication: true,
+        credentials: [{ username: 'reader', password: 'not-used-here' }],
+      },
+    );
+    try {
+      for (const address of ['/', '/welcome', '/login', '/no/such/page']) {
+        await page.goto(rtl.url + address);
+        await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
+      }
+    } finally {
+      await rtl.close();
+    }
+
+    // Left to right otherwise
+    await page.goto(`${site.url}/markup`);
+    await expect(page.locator('html')).toHaveAttribute('dir', 'ltr');
+  });
+});
