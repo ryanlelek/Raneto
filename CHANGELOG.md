@@ -2,6 +2,7 @@
 
 ## UNRELEASED / v0.18.2
 
+- **[Fix]** The menu hides an empty "Main articles" category, except from editors, who use its Add page button
 - **[Add]** Browser tests run in Firefox and WebKit too
 - **[Add]** Browser tests for the WCAG 2.2 criteria axe can't check
 - **[Fix]** Pages pass the WCAG 2.2 AA checks: darker teal buttons and text, underlined links in page text, and a label for the editor

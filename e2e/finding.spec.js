@@ -56,11 +56,8 @@ test.describe('without an index.md', () => {
     await category.click();
     await expect(category).toHaveAttribute('aria-expanded', 'true');
     await expect(link).toBeVisible();
-    // Opening one category leaves the others as they were
+    // Opening one category leaves the open one open
     await expect(menu.getByRole('link', { name: 'More' })).toBeVisible();
-    await expect(
-      menu.getByRole('button', { name: 'Main articles' }),
-    ).toHaveAttribute('aria-expanded', 'false');
 
     await link.click();
     await expect(page).toHaveURL(`${site.url}/${DEEP}`);
@@ -71,6 +68,17 @@ test.describe('without an index.md', () => {
     await expect(
       sidebar(page).getByRole('link', { name: 'Deep Page' }),
     ).toBeVisible();
+  });
+
+  test('the menu has no empty "Main articles" category for readers who cannot edit', async ({
+    page,
+  }) => {
+    await page.goto(`${site.url}/guide/start`);
+    const menu = sidebar(page);
+    await expect(
+      menu.getByRole('button', { name: 'Guide', exact: true }),
+    ).toBeVisible();
+    await expect(menu.getByText('Main articles')).toHaveCount(0);
   });
 
   test('a missing page shows the menu, which leads back to the pages (#137)', async ({
@@ -124,5 +132,33 @@ test.describe('with an index.md', () => {
     await edit(page);
     await expect(page).toHaveURL(`${site.url}/guide/start/edit`);
     await expect(page.locator('.cm-content')).toHaveText('Start here.');
+  });
+});
+
+test.describe('with a page at the top', () => {
+  let site;
+
+  test.beforeAll(async () => {
+    site = await startSite(
+      {
+        'welcome.md': '---\nTitle: Welcome\n---\nRead the guide first.\n',
+        'guide/start.md': '---\nTitle: Getting Started\n---\nStart here.\n',
+      },
+      MENU,
+    );
+  });
+
+  test.afterAll(async () => {
+    await site.close();
+  });
+
+  test('the menu shows "Main articles" with the page, to readers who cannot edit too', async ({
+    page,
+  }) => {
+    await page.goto(`${site.url}/guide/start`);
+    const menu = page.getByRole('navigation', { name: 'Pages' });
+    await menu.getByRole('button', { name: 'Main articles' }).click();
+    await menu.getByRole('link', { name: 'Welcome' }).click();
+    await expect(page).toHaveURL(`${site.url}/welcome`);
   });
 });
