@@ -5,12 +5,17 @@ import { createConfig } from './configHelpers.js';
 const config = createConfig();
 
 describe('#buildNestedPages()', () => {
-  it('builds tree of pages', async () => {
+  it('nests categories among sibling pages in sort order', async () => {
     const pages = await contents_handler(null, config);
     const result = buildNestedPages(pages);
 
     expect(result.length).toEqual(2);
-    expect(result[1].files.length).toEqual(4);
+    expect(result[1].files.map((file) => file.slug)).toEqual([
+      'sub/sub2',
+      'sub/page',
+      'sub/not_on_home',
+      'sub/sorted_dir',
+    ]);
     expect(result[1].files[0].files[0].title).toEqual('Sub2 Page');
   });
 

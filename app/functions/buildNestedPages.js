@@ -6,7 +6,13 @@ function buildNestedPages(pages) {
     if (pages[i].slug.split('/').length > 1) {
       const parent = findBySlug(pages, pages[i]);
       if (parent) {
-        parent.files.unshift(pages[i]);
+        // Walking backwards, insert before equal sort values to keep the
+        // category order and put categories before pages on ties.
+        const sort = Number(pages[i].sort ?? 0);
+        const after = parent.files.findLastIndex(
+          (file) => (file.sort ?? 0) < sort,
+        );
+        parent.files.splice(after + 1, 0, pages[i]);
       }
     } else {
       result.unshift(pages[i]);
