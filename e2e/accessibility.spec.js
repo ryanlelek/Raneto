@@ -18,7 +18,7 @@ const FILES = {
     '---\nTitle: Getting Started\n---\n' +
     '## Install\n\nRun the installer. See [More](/guide/more).\n\n' +
     '![A grey dot](%image_url%/dot.svg)\n\n' +
-    '```js\nconst answer = 42;\n```\n\n' +
+    '```js\n// The answer\nconst answer = { text: "forty-two", value: 42 };\n```\n\n' +
     '## Settings\n\n| Name | Default |\n| --- | --- |\n| port | 8080 |\n',
   'guide/more.md': '---\nTitle: More\n---\nMore about the installer.\n',
 };
@@ -67,6 +67,8 @@ for (const colorScheme of ['light', 'dark']) {
         await expect(
           page.getByRole('heading', { name: 'Settings' }),
         ).toBeVisible();
+        // Code colors are checked once highlighted
+        await expect(page.locator('.content pre .hljs-keyword')).toBeVisible();
         await expectNoViolations(page);
       });
 

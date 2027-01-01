@@ -96,6 +96,29 @@ test('code blocks are highlighted (#299)', async ({ page }) => {
   await expect(code.locator('.hljs-number')).toHaveText('42');
 });
 
+for (const [colorScheme, background, keyword] of [
+  ['light', 'rgb(247, 250, 252)', 'rgb(121, 40, 161)'],
+  ['dark', 'rgb(43, 43, 43)', 'rgb(220, 198, 224)'],
+]) {
+  test.describe(`${colorScheme} color scheme`, () => {
+    test.use({ colorScheme });
+
+    test(`code blocks take the ${colorScheme} highlighting colors of the system setting`, async ({
+      page,
+    }) => {
+      await page.goto(`${site.url}/code`);
+      await expect(page.locator('.content pre')).toHaveCSS(
+        'background-color',
+        background,
+      );
+      await expect(page.locator('.content pre .hljs-keyword')).toHaveCSS(
+        'color',
+        keyword,
+      );
+    });
+  });
+}
+
 test('table of contents links reach their headings', async ({ page }) => {
   await page.goto(`${site.url}/contents`);
   const content = page.locator('.content');
