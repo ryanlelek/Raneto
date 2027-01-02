@@ -2,6 +2,7 @@
 
 ## UNRELEASED / v0.18.2
 
+- **[Edit]** Buttons use jQuery .on("click") in place of the deprecated .click()
 - **[Add]** Dark mode follows the system setting
 - **[Add]** Code blocks follow the system's light or dark setting (highlight.js a11y-light and a11y-dark)
 - **[Edit]** The login page starts in the username field with no script needed and leaves empty fields to the browser

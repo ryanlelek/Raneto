@@ -186,6 +186,18 @@ test('a title from the first heading stays out of the Title field, and no header
   );
 });
 
+// The editor has a Close button above it and another below
+for (const which of ['first', 'last']) {
+  test(`the ${which} Close button leaves the editor for the page`, async ({
+    page,
+  }) => {
+    await page.goto(`${site.url}/guide/start/edit`);
+    await page.getByRole('button', { name: 'Close' })[which]().click();
+    await expect(page).toHaveURL(`${site.url}/guide/start`);
+    await expect(page.locator('.content')).toContainText('Start here.');
+  });
+}
+
 test('the editor follows the light or dark system setting, as it changes', async ({
   page,
 }) => {
