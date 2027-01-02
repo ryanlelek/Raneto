@@ -2,6 +2,7 @@
 
 ## UNRELEASED / v0.18.2
 
+- **[Edit]** Search page styles are part of raneto.css, one stylesheet fewer to load
 - **[Edit]** Buttons use jQuery .on("click") in place of the deprecated .click()
 - **[Add]** Dark mode follows the system setting
 - **[Add]** Code blocks follow the system's light or dark setting (highlight.js a11y-light and a11y-dark)

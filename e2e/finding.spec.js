@@ -81,6 +81,21 @@ test.describe('without an index.md', () => {
     await expect(menu.getByText('Main articles')).toHaveCount(0);
   });
 
+  test("a search result names the page's category in smaller, lighter text", async ({
+    page,
+  }) => {
+    await page.goto(`${site.url}/?search=start`);
+    const result = page.getByRole('link', { name: /Getting Started/ });
+    const label = result.locator('.category-label');
+    await expect(label).toHaveText('(guide)');
+    await expect(label).toHaveCSS('font-size', '14px');
+    await expect(label).toHaveCSS('font-weight', '500');
+    await expect(result.getByRole('heading', { level: 2 })).not.toHaveCSS(
+      'font-size',
+      '14px',
+    );
+  });
+
   test('a missing page shows the menu, which leads back to the pages (#137)', async ({
     page,
   }) => {
